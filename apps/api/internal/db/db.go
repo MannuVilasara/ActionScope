@@ -6,7 +6,9 @@ import (
 	"log"
 
 	"github.com/golang-migrate/migrate/v4"
+	// Register golang-migrate postgres driver
 	_ "github.com/golang-migrate/migrate/v4/database/postgres"
+	// Register golang-migrate file source
 	_ "github.com/golang-migrate/migrate/v4/source/file"
 	"github.com/jackc/pgx/v5/pgxpool"
 )

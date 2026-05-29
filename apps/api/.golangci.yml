@@ -1,0 +1,14 @@
+run:
+  timeout: 5m
+
+linters:
+  disable-all: true
+  enable:
+    - errcheck     # Checks that you handle all errors
+    - govet        # Official Go tool to catch suspicious constructs
+    - ineffassign  # Detects when assignments to existing variables are not used
+    - staticcheck  # Comprehensive checks for bugs and performance issues
+    - typecheck    # Like a compiler check
+    - unused       # Checks for unused constants, variables, functions, and types
+    - gosimple     # Specializes in simplifying code
+    - revive       

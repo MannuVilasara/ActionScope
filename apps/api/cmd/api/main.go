@@ -3,6 +3,7 @@ package main
 import (
 	"api/internal/config"
 	"api/internal/db"
+	"log"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
@@ -27,5 +28,7 @@ func main() {
 		})
 	}
 
-	router.Run(":" + cfg.Port)
+	if err := router.Run(":" + cfg.Port); err != nil {
+		log.Fatalf("Failed to start server: %v", err)
+	}
 }
