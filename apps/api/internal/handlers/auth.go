@@ -5,6 +5,7 @@ import (
 	"net/http"
 
 	"api/internal/config"
+	"api/internal/helper"
 	"api/internal/repository"
 
 	"github.com/gin-gonic/gin"
@@ -56,6 +57,27 @@ func GithubCallback(cfg *config.Config) gin.HandlerFunc {
 			})
 			return 
 		}
+
+		token, err := helper.GenerateToken(dbUser.ID, cfg.JWTSecret)
+
+		if err!= nil{
+			c.JSON(http.StatusInternalServerError, gin.H{
+				"error": "failed to create token",
+			})
+			return
+		}
+
+		// TODO : Change in production
+		c.SetCookie(
+			"jwt",           // 1. name: The name of the cookie
+			token,           // 2. value: generated JWT string
+			3600 * 24 * 7,   // 3. maxAge: Expiration in seconds (7 days)
+			"/",             // 4. path: Available across the whole site
+			"localhost",     // 5. domain
+			false,           // 6. secure: Set to false for local development (true requires HTTPS)
+			true,            // 7. httpOnly: CRITICAL! Prevents JavaScript from stealing the token
+		)
+
 
 		c.JSON(http.StatusOK, gin.H{
 			"message" : "User Registered Successfully",
