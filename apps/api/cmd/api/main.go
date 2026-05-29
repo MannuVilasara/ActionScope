@@ -3,6 +3,7 @@ package main
 import (
 	"api/internal/config"
 	"api/internal/db"
+	"api/internal/handlers"
 	"log"
 	"net/http"
 
@@ -27,6 +28,14 @@ func main() {
 			})
 		})
 	}
+
+	auth := v1.Group("/auth")
+	{
+		auth.GET("/github/login", handlers.GithubLogin(cfg))
+		auth.GET("/github/callback", handlers.GithubCallback(cfg))
+	}
+
+
 
 	if err := router.Run(":" + cfg.Port); err != nil {
 		log.Fatalf("Failed to start server: %v", err)

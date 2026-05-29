@@ -1,10 +1,19 @@
 package config
 
-import "os"
+import (
+	"log"
+	"os"
+
+	_ "github.com/joho/godotenv/autoload"
+)
 
 type Config struct {
 	DatabaseURL string
 	Port        string
+	GitHubClientID string
+	GitHubClientSecret string
+	GithubRedirectURI string
+	JWTSecret string
 }
 
 func Load() *Config {
@@ -18,8 +27,32 @@ func Load() *Config {
 		port = "8080"
 	}
 
+	githubClientID := os.Getenv("GITHUB_CLIENT_ID")
+	if githubClientID == "" {
+		log.Fatal("GITHUB_CLIENT_ID is not set")
+	}
+
+	githubClientSecret := os.Getenv("GITHUB_CLIENT_SECRET")
+	if githubClientSecret == "" {
+		log.Fatal("GITHUB_CLIENT_SECRET is not set")
+	}
+
+	githubRedirectURI := os.Getenv("GITHUB_REDIRECT_URI")
+	if githubRedirectURI == "" {
+		log.Fatal("GITHUB_REDIRECT_URI is not set")
+	}
+
+	jwtSecret := os.Getenv("JWT_SECRET")
+	if jwtSecret == "" {
+		log.Fatal("JWT_SECRET is not set")
+	}
+
 	return &Config{
 		DatabaseURL: dbURL,
 		Port:        port,
+		GitHubClientID: githubClientID,
+		GitHubClientSecret: githubClientSecret,
+		GithubRedirectURI: githubRedirectURI,
+		JWTSecret: jwtSecret,
 	}
 }
