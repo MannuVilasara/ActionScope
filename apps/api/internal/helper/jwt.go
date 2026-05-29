@@ -1,6 +1,7 @@
 package helper
 
 import (
+	"fmt"
 	"time"
 
 	"github.com/golang-jwt/jwt/v5"
@@ -21,4 +22,21 @@ func GenerateToken(userID string, secret string) (string, error) {
 	}
 
 	return signedToken, nil
+}
+
+func ValidateAndDecode(token string, secret string) (string, error){
+	decoded, err := jwt.Parse(token, func(t *jwt.Token) (any, error) {
+		return []byte(secret), nil
+	}, jwt.WithValidMethods([]string{jwt.SigningMethodHS256.Alg()}),)
+	
+	if err != nil {
+		return "", err
+	}
+	
+	claims, ok := decoded.Claims.(jwt.MapClaims)
+	if !ok {
+		return "", fmt.Errorf("Invalid Token claims")
+	}
+
+	return claims["user_id"].(string), nil
 }

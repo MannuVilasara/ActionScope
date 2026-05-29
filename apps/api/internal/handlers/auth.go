@@ -69,7 +69,7 @@ func GithubCallback(cfg *config.Config) gin.HandlerFunc {
 
 		// TODO : Change in production
 		c.SetCookie(
-			"jwt",       // 1. name: The name of the cookie
+			"token",     // 1. name: The name of the cookie
 			token,       // 2. value: generated JWT string
 			3600*24*7,   // 3. maxAge: Expiration in seconds (7 days)
 			"/",         // 4. path: Available across the whole site
@@ -81,6 +81,24 @@ func GithubCallback(cfg *config.Config) gin.HandlerFunc {
 		c.JSON(http.StatusOK, gin.H{
 			"message": "User Registered Successfully",
 			"user":    dbUser,
+		})
+	}
+}
+
+func LogOut() gin.HandlerFunc {
+	return func(c *gin.Context) {
+		c.SetCookie(
+			"token",  
+			"",          
+			-1,           
+			"/",         
+			"localhost", 
+			false,       
+			true,
+		)
+
+		c.JSON(http.StatusOK, gin.H{
+			"message": "User Logged Out Successfully",
 		})
 	}
 }

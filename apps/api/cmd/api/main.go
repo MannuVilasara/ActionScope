@@ -4,6 +4,7 @@ import (
 	"api/internal/config"
 	"api/internal/db"
 	"api/internal/handlers"
+	"api/internal/middleware"
 	"log"
 	"net/http"
 
@@ -33,6 +34,17 @@ func main() {
 	{
 		auth.GET("/github/login", handlers.GithubLogin(cfg))
 		auth.GET("/github/callback", handlers.GithubCallback(cfg))
+		auth.GET("/logout", middleware.Authenticate(cfg), handlers.LogOut())
+	}
+
+	protected := v1.Group("/")
+	{
+		protected.Use(middleware.Authenticate(cfg))
+		protected.GET("/test", func(c *gin.Context) {
+			c.JSON(http.StatusOK, gin.H{
+				"message": "Protected route",
+			})
+		})
 	}
 
 	if err := router.Run(":" + cfg.Port); err != nil {

@@ -44,12 +44,12 @@ func UpsertUserByGithubID(ctx context.Context, githubID int64, username, avatarU
 			username = EXCLUDED.username,
 			avatar_url = EXCLUDED.avatar_url,
 			updated_at = EXCLUDED.updated_at
-		RETURNING id, github_id, username, avatar_url, created_at, updated_at
+		RETURNING id, github_id, username, avatar_url, created_at, updated_at, github_installation_id
 	`
 
 	var u models.User
 	err := db.Pool.QueryRow(ctx, query, newID, githubID, username, avatarURL, now, now).Scan(
-		&u.ID, &u.GithubID, &u.Username, &u.AvatarURL, &u.CreatedAt, &u.UpdatedAt,
+		&u.ID, &u.GithubID, &u.Username, &u.AvatarURL, &u.CreatedAt, &u.UpdatedAt, &u.GithubInstallationID,
 	)
 
 	if err != nil {

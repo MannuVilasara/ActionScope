@@ -3,6 +3,7 @@ package config
 import (
 	"log"
 	"os"
+	"strconv"
 
 	_ "github.com/joho/godotenv/autoload"
 )
@@ -14,6 +15,8 @@ type Config struct {
 	GitHubClientSecret string
 	GithubRedirectURI  string
 	JWTSecret          string
+	GithubAppId        int64
+	GithubAppKey       string
 }
 
 func Load() *Config {
@@ -47,6 +50,20 @@ func Load() *Config {
 		log.Fatal("JWT_SECRET is not set")
 	}
 
+	githubAppIdStr := os.Getenv("GITHUB_APP_ID")
+	if githubAppIdStr == "" {
+		log.Fatal("GITHUB_APP_ID is not set")
+	}
+	githubAppId, err := strconv.ParseInt(githubAppIdStr, 10, 64)
+	if err != nil {
+		log.Fatal("GITHUB_APP_ID is not a valid integer")
+	}
+
+	githubAppKey := os.Getenv("GITHUB_APP_KEY")
+	if githubAppKey == "" {
+		log.Fatal("GITHUB_APP_KEY is not set")
+	}
+
 	return &Config{
 		DatabaseURL:        dbURL,
 		Port:               port,
@@ -54,5 +71,7 @@ func Load() *Config {
 		GitHubClientSecret: githubClientSecret,
 		GithubRedirectURI:  githubRedirectURI,
 		JWTSecret:          jwtSecret,
+		GithubAppId:        githubAppId,
+		GithubAppKey:       githubAppKey,
 	}
 }
