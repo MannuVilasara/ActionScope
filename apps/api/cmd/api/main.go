@@ -35,8 +35,6 @@ func main() {
 		auth.GET("/github/callback", handlers.GithubCallback(cfg))
 	}
 
-
-
 	if err := router.Run(":" + cfg.Port); err != nil {
 		log.Fatalf("Failed to start server: %v", err)
 	}

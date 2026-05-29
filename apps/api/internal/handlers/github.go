@@ -7,25 +7,24 @@ import (
 	"net/http"
 )
 
-
 type githubTokenResponse struct {
 	AccessToken string `json:"access_token"`
-	TokenType string `json:"token_type"`
-	Error string `json:"error"`
+	TokenType   string `json:"token_type"`
+	Error       string `json:"error"`
 }
 
 type GithubUser struct {
-	ID int64 `json:"id"`
-	Login string `json:"login"`
+	ID        int64  `json:"id"`
+	Login     string `json:"login"`
 	AvatarURL string `json:"avatar_url"`
 }
 
 func getGithubAccessToken(clientID, clientSecret, code string) (string, error) {
 
-	requestBody, _ := json.Marshal(map[string] string{
-		"client_id": clientID,
+	requestBody, _ := json.Marshal(map[string]string{
+		"client_id":     clientID,
 		"client_secret": clientSecret,
-		"code": code,
+		"code":          code,
 	})
 
 	req, err := http.NewRequest("POST", "https://github.com/login/oauth/access_token", bytes.NewBuffer(requestBody))
@@ -37,12 +36,12 @@ func getGithubAccessToken(clientID, clientSecret, code string) (string, error) {
 	req.Header.Set("Accept", "application/json")
 	req.Header.Set("Content-Type", "application/json")
 
-	client:= &http.Client{}
+	client := &http.Client{}
 
 	resp, err := client.Do(req)
 
 	if err != nil {
-		return "", err	
+		return "", err
 	}
 
 	defer resp.Body.Close()
@@ -53,7 +52,7 @@ func getGithubAccessToken(clientID, clientSecret, code string) (string, error) {
 
 	var ghResp githubTokenResponse
 
-	if err:= json.NewDecoder(resp.Body).Decode(&ghResp); err!= nil{
+	if err := json.NewDecoder(resp.Body).Decode(&ghResp); err != nil {
 		return "", err
 	}
 
@@ -62,9 +61,8 @@ func getGithubAccessToken(clientID, clientSecret, code string) (string, error) {
 	}
 
 	return ghResp.AccessToken, nil
-	
-}
 
+}
 
 func getGithubUser(accessToken string) (*GithubUser, error) {
 
@@ -73,14 +71,14 @@ func getGithubUser(accessToken string) (*GithubUser, error) {
 		return nil, err
 	}
 
-	req.Header.Set("Authorization", "Bearer " + accessToken)
+	req.Header.Set("Authorization", "Bearer "+accessToken)
 	req.Header.Set("Accept", "application/json")
-	
-	client:= &http.Client{}
+
+	client := &http.Client{}
 
 	resp, err := client.Do(req)
 	if err != nil {
-		return nil, err	
+		return nil, err
 	}
 
 	defer resp.Body.Close()
@@ -90,7 +88,7 @@ func getGithubUser(accessToken string) (*GithubUser, error) {
 	}
 
 	var user GithubUser
-	if err:= json.NewDecoder(resp.Body).Decode(&user); err!= nil{
+	if err := json.NewDecoder(resp.Body).Decode(&user); err != nil {
 		return nil, err
 	}
 

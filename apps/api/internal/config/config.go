@@ -8,12 +8,12 @@ import (
 )
 
 type Config struct {
-	DatabaseURL string
-	Port        string
-	GitHubClientID string
+	DatabaseURL        string
+	Port               string
+	GitHubClientID     string
 	GitHubClientSecret string
-	GithubRedirectURI string
-	JWTSecret string
+	GithubRedirectURI  string
+	JWTSecret          string
 }
 
 func Load() *Config {
@@ -48,11 +48,11 @@ func Load() *Config {
 	}
 
 	return &Config{
-		DatabaseURL: dbURL,
-		Port:        port,
-		GitHubClientID: githubClientID,
+		DatabaseURL:        dbURL,
+		Port:               port,
+		GitHubClientID:     githubClientID,
 		GitHubClientSecret: githubClientSecret,
-		GithubRedirectURI: githubRedirectURI,
-		JWTSecret: jwtSecret,
+		GithubRedirectURI:  githubRedirectURI,
+		JWTSecret:          jwtSecret,
 	}
 }

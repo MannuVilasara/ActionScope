@@ -14,9 +14,9 @@ import (
 func GithubLogin(cfg *config.Config) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		redirectURL := fmt.Sprintf(
-			"https://github.com/login/oauth/authorize?client_id=%s&redirect_uri=%s&scope=read:user,user:email", 
-			 cfg.GitHubClientID, 
-			 cfg.GithubRedirectURI,
+			"https://github.com/login/oauth/authorize?client_id=%s&redirect_uri=%s&scope=read:user,user:email",
+			cfg.GitHubClientID,
+			cfg.GithubRedirectURI,
 		)
 
 		c.Redirect(http.StatusTemporaryRedirect, redirectURL)
@@ -27,15 +27,15 @@ func GithubCallback(cfg *config.Config) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		code := c.Query("code")
 
-		if code == ""{
+		if code == "" {
 			c.JSON(http.StatusBadRequest, gin.H{
 				"error": "code is required",
 			})
-			return 
+			return
 		}
 
 		accessToken, err := getGithubAccessToken(cfg.GitHubClientID, cfg.GitHubClientSecret, code)
-		if err != nil{
+		if err != nil {
 			c.JSON(http.StatusInternalServerError, gin.H{
 				"error": "failed to get github access token",
 			})
@@ -43,24 +43,24 @@ func GithubCallback(cfg *config.Config) gin.HandlerFunc {
 		}
 
 		ghUser, err := getGithubUser(accessToken)
-		if err!= nil{
+		if err != nil {
 			c.JSON(http.StatusInternalServerError, gin.H{
 				"error": "failed to fetch user profile",
 			})
-			return 
+			return
 		}
 
 		dbUser, err := repository.UpsertUserByGithubID(c.Request.Context(), ghUser.ID, ghUser.Login, ghUser.AvatarURL)
-		if err!= nil{
+		if err != nil {
 			c.JSON(http.StatusInternalServerError, gin.H{
 				"error": "failed to upsert user",
 			})
-			return 
+			return
 		}
 
 		token, err := helper.GenerateToken(dbUser.ID, cfg.JWTSecret)
 
-		if err!= nil{
+		if err != nil {
 			c.JSON(http.StatusInternalServerError, gin.H{
 				"error": "failed to create token",
 			})
@@ -69,19 +69,18 @@ func GithubCallback(cfg *config.Config) gin.HandlerFunc {
 
 		// TODO : Change in production
 		c.SetCookie(
-			"jwt",           // 1. name: The name of the cookie
-			token,           // 2. value: generated JWT string
-			3600 * 24 * 7,   // 3. maxAge: Expiration in seconds (7 days)
-			"/",             // 4. path: Available across the whole site
-			"localhost",     // 5. domain
-			false,           // 6. secure: Set to false for local development (true requires HTTPS)
-			true,            // 7. httpOnly: CRITICAL! Prevents JavaScript from stealing the token
+			"jwt",       // 1. name: The name of the cookie
+			token,       // 2. value: generated JWT string
+			3600*24*7,   // 3. maxAge: Expiration in seconds (7 days)
+			"/",         // 4. path: Available across the whole site
+			"localhost", // 5. domain
+			false,       // 6. secure: Set to false for local development (true requires HTTPS)
+			true,        // 7. httpOnly: CRITICAL! Prevents JavaScript from stealing the token
 		)
 
-
 		c.JSON(http.StatusOK, gin.H{
-			"message" : "User Registered Successfully",
-			"user": dbUser,
+			"message": "User Registered Successfully",
+			"user":    dbUser,
 		})
 	}
 }
