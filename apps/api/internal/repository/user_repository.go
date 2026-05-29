@@ -32,25 +32,27 @@ func CreateUser(ctx context.Context, user models.User) error {
 	return nil
 }
 
-func UpsertUserByGithubID(ctx context.Context, githubID int64, username, avatarURL string) (*models.User, error) {
+func UpsertUserByGithubID(ctx context.Context, githubID int64, username, avatarURL string, installationID *int64) (*models.User, error) {
 	newID := uuid.New().String()
 	now := time.Now()
 
-	query := `
-		INSERT INTO users (id, github_id, username, avatar_url, created_at, updated_at)
-		VALUES ($1, $2, $3, $4, $5, $6)
+		query := `
+		INSERT INTO users (id, github_id, username, avatar_url, created_at, updated_at, github_installation_id)
+		VALUES ($1, $2, $3, $4, $5, $6, $7)
 		ON CONFLICT (github_id) 
 		DO UPDATE SET 
 			username = EXCLUDED.username,
 			avatar_url = EXCLUDED.avatar_url,
-			updated_at = EXCLUDED.updated_at
+			updated_at = EXCLUDED.updated_at,
+			github_installation_id = COALESCE(EXCLUDED.github_installation_id, users.github_installation_id)
 		RETURNING id, github_id, username, avatar_url, created_at, updated_at, github_installation_id
 	`
 
 	var u models.User
-	err := db.Pool.QueryRow(ctx, query, newID, githubID, username, avatarURL, now, now).Scan(
+	err := db.Pool.QueryRow(ctx, query, newID, githubID, username, avatarURL, now, now, installationID).Scan(
 		&u.ID, &u.GithubID, &u.Username, &u.AvatarURL, &u.CreatedAt, &u.UpdatedAt, &u.GithubInstallationID,
 	)
+
 
 	if err != nil {
 		return nil, fmt.Errorf("failed to upsert user: %w", err)
@@ -58,3 +60,4 @@ func UpsertUserByGithubID(ctx context.Context, githubID int64, username, avatarU
 
 	return &u, nil
 }
+	

@@ -3,6 +3,7 @@ package handlers
 import (
 	"fmt"
 	"net/http"
+	"strconv"
 
 	"api/internal/config"
 	"api/internal/helper"
@@ -25,6 +26,14 @@ func GithubLogin(cfg *config.Config) gin.HandlerFunc {
 
 func GithubCallback(cfg *config.Config) gin.HandlerFunc {
 	return func(c *gin.Context) {
+
+		installationIDStr := c.Query("installation_id")
+		var installationID *int64
+		if installationIDStr != "" {
+			id, _ := strconv.ParseInt(installationIDStr, 10, 64)
+			installationID = &id
+		}
+
 		code := c.Query("code")
 
 		if code == "" {
@@ -50,7 +59,7 @@ func GithubCallback(cfg *config.Config) gin.HandlerFunc {
 			return
 		}
 
-		dbUser, err := repository.UpsertUserByGithubID(c.Request.Context(), ghUser.ID, ghUser.Login, ghUser.AvatarURL)
+		dbUser, err := repository.UpsertUserByGithubID(c.Request.Context(), ghUser.ID, ghUser.Login, ghUser.AvatarURL, installationID)
 		if err != nil {
 			c.JSON(http.StatusInternalServerError, gin.H{
 				"error": "failed to upsert user",
