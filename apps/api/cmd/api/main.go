@@ -45,6 +45,8 @@ func main() {
 				"message": "Protected route",
 			})
 		})
+
+		protected.POST("/repositories/sync", handlers.SyncRepositories(cfg))
 	}
 
 	if err := router.Run(":" + cfg.Port); err != nil {

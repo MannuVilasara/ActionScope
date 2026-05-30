@@ -3,6 +3,7 @@ package middleware
 import (
 	"api/internal/config"
 	"api/internal/helper"
+	"api/internal/repository"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
@@ -15,23 +16,32 @@ func Authenticate(cfg *config.Config) gin.HandlerFunc {
 			c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{
 				"error": "Unauthorized",
 			})
-			return 
+			return
 		}
 		if token == "" {
 			c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{
 				"error": "Unauthorized",
 			})
-			return 
+			return
 		}
 		userId, err := helper.ValidateAndDecode(token, cfg.JWTSecret)
 		if err != nil {
 			c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{
 				"error": "Unauthorized",
 			})
-			return 
+			return
+		}
+		dbUser, err := repository.GetUserByID(c.Request.Context(), userId)
+		if err != nil {
+			c.AbortWithStatusJSON(http.StatusInternalServerError, gin.H{
+				"error": "Internal server error",
+			})
+			return
 		}
 
 		c.Set("user_id", userId)
+		c.Set("user", dbUser)
+
 		c.Next()
 	}
 }
