@@ -36,7 +36,7 @@ func UpsertUserByGithubID(ctx context.Context, githubID int64, username, avatarU
 	newID := uuid.New().String()
 	now := time.Now()
 
-		query := `
+	query := `
 		INSERT INTO users (id, github_id, username, avatar_url, created_at, updated_at, github_installation_id)
 		VALUES ($1, $2, $3, $4, $5, $6, $7)
 		ON CONFLICT (github_id) 
@@ -53,11 +53,33 @@ func UpsertUserByGithubID(ctx context.Context, githubID int64, username, avatarU
 		&u.ID, &u.GithubID, &u.Username, &u.AvatarURL, &u.CreatedAt, &u.UpdatedAt, &u.GithubInstallationID,
 	)
 
-
 	if err != nil {
 		return nil, fmt.Errorf("failed to upsert user: %w", err)
 	}
 
 	return &u, nil
 }
-	
+
+func GetUserByID(ctx context.Context, id string) (*models.User, error) {
+	query := `
+	SELECT id,github_id,username,avatar_url,github_installation_id,created_at,updated_at
+	FROM users
+	WHERE id=$1
+	`
+	var u models.User
+	err := db.Pool.QueryRow(ctx, query, id).Scan(
+		&u.ID,
+		&u.GithubID,
+		&u.Username,
+		&u.AvatarURL,
+		&u.GithubInstallationID,
+		&u.CreatedAt,
+		&u.UpdatedAt,
+	)
+
+	if err != nil {
+		return nil, fmt.Errorf("Failed to get user by id %w", err)
+	}
+
+	return &u, nil
+}
