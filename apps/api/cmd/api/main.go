@@ -52,8 +52,17 @@ func main() {
 				"message": "Protected route",
 			})
 		})
+	}
 
-		protected.POST("/repositories/sync", middleware.RateLimiter(cfg.RateLimitSyncRPM, cfg.RateLimitSyncBurst), handlers.SyncRepositories(cfg))
+	github := v1.Group("/github")
+	{
+		github.POST("/repositories/sync",
+			middleware.Authenticate(cfg), 
+			middleware.RateLimiter(cfg.RateLimitSyncRPM, 
+			cfg.RateLimitSyncBurst), 
+			handlers.SyncRepositories(cfg),
+		)
+		github.POST("/webhook", middleware.CheckIfSyncRepoRequestValid(cfg), handlers.HandleGithubWebhook(cfg))
 	}
 
 	if err := router.Run(":" + cfg.Port); err != nil {

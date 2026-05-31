@@ -23,6 +23,7 @@ type Config struct {
 	RateLimitSyncBurst    int
 	RateLimitAuthRPM      int
 	RateLimitAuthBurst    int
+	GithubWebhookSecret string
 }
 
 func Load() *Config {
@@ -106,6 +107,11 @@ func Load() *Config {
 		log.Fatal("RateLimitAuthBurst is not set")
 	}
 
+	githubWebhookSecret := os.Getenv("GITHUB_WEBHOOK_SECRET")
+	if githubWebhookSecret == "" {
+		log.Fatal("GITHUB_WEBHOOK_SECRET is not set")
+	}
+
 	return &Config{
 		DatabaseURL:           dbURL,
 		Port:                  port,
@@ -121,5 +127,6 @@ func Load() *Config {
 		RateLimitSyncBurst:    rateLimitSyncBurst,
 		RateLimitAuthRPM:      rateLimitAuthRPM,
 		RateLimitAuthBurst:    rateLimitAuthBurst,
+		GithubWebhookSecret: githubWebhookSecret,
 	}
 }
