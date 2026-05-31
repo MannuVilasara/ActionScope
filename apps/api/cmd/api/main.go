@@ -32,6 +32,12 @@ func main() {
 
 	auth := v1.Group("/auth")
 	{
+		auth.Use(middleware.RateLimiter(cfg.RateLimitAuthRPM, cfg.RateLimitAuthBurst))
+		auth.GET("/test", func(c *gin.Context) {
+			c.JSON(http.StatusOK, gin.H{
+				"message": "Auth route",
+			})
+		})
 		auth.GET("/github/login", handlers.GithubLogin(cfg))
 		auth.GET("/github/callback", handlers.GithubCallback(cfg))
 		auth.GET("/logout", middleware.Authenticate(cfg), handlers.LogOut())
@@ -40,13 +46,14 @@ func main() {
 	protected := v1.Group("/")
 	{
 		protected.Use(middleware.Authenticate(cfg))
-		protected.GET("/test", func(c *gin.Context) {
+
+		protected.GET("/test", middleware.RateLimiter(cfg.RateLimitGeneralRPM, cfg.RateLimitGeneralBurst), func(c *gin.Context) {
 			c.JSON(http.StatusOK, gin.H{
 				"message": "Protected route",
 			})
 		})
 
-		protected.POST("/repositories/sync", handlers.SyncRepositories(cfg))
+		protected.POST("/repositories/sync", middleware.RateLimiter(cfg.RateLimitSyncRPM, cfg.RateLimitSyncBurst), handlers.SyncRepositories(cfg))
 	}
 
 	if err := router.Run(":" + cfg.Port); err != nil {

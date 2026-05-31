@@ -9,14 +9,20 @@ import (
 )
 
 type Config struct {
-	DatabaseURL        string
-	Port               string
-	GitHubClientID     string
-	GitHubClientSecret string
-	GithubRedirectURI  string
-	JWTSecret          string
-	GithubAppId        int64
-	GithubAppKey       string
+	DatabaseURL           string
+	Port                  string
+	GitHubClientID        string
+	GitHubClientSecret    string
+	GithubRedirectURI     string
+	JWTSecret             string
+	GithubAppId           int64
+	GithubAppKey          string
+	RateLimitGeneralRPM   int
+	RateLimitGeneralBurst int
+	RateLimitSyncRPM      int
+	RateLimitSyncBurst    int
+	RateLimitAuthRPM      int
+	RateLimitAuthBurst    int
 }
 
 func Load() *Config {
@@ -64,14 +70,56 @@ func Load() *Config {
 		log.Fatal("GITHUB_APP_KEY is not set")
 	}
 
+	rateLimitGeneralRPMStr := os.Getenv("RateLimitGeneralRPM")
+	rateLimitGeneralRPM, err := strconv.Atoi(rateLimitGeneralRPMStr)
+	if err != nil {
+		log.Fatal("RateLimitGeneralRPM is not set")
+	}
+
+	rateLimitGeneralBurstStr := os.Getenv("RateLimitGeneralBurst")
+	rateLimitGeneralBurst, err := strconv.Atoi(rateLimitGeneralBurstStr)
+	if err != nil {
+		log.Fatal("RateLimitGeneralBurst is not set")
+	}
+
+	rateLimitSyncRPMStr := os.Getenv("RateLimitSyncRPM")
+	rateLimitSyncRPM, err := strconv.Atoi(rateLimitSyncRPMStr)
+	if err != nil {
+		log.Fatal("RateLimitSyncRPM is not set")
+	}
+
+	rateLimitSyncBurstStr := os.Getenv("RateLimitSyncBurst")
+	rateLimitSyncBurst, err := strconv.Atoi(rateLimitSyncBurstStr)
+	if err != nil {
+		log.Fatal("RateLimitSyncBurst is not set")
+	}
+
+	rateLimitAuthRPMStr := os.Getenv("RateLimitAuthRPM")
+	rateLimitAuthRPM, err := strconv.Atoi(rateLimitAuthRPMStr)
+	if err != nil {
+		log.Fatal("RateLimitAuthRPM is not set")
+	}
+
+	rateLimitAuthBurstStr := os.Getenv("RateLimitAuthBurst")
+	rateLimitAuthBurst, err := strconv.Atoi(rateLimitAuthBurstStr)
+	if err != nil {
+		log.Fatal("RateLimitAuthBurst is not set")
+	}
+
 	return &Config{
-		DatabaseURL:        dbURL,
-		Port:               port,
-		GitHubClientID:     githubClientID,
-		GitHubClientSecret: githubClientSecret,
-		GithubRedirectURI:  githubRedirectURI,
-		JWTSecret:          jwtSecret,
-		GithubAppId:        githubAppId,
-		GithubAppKey:       githubAppKey,
+		DatabaseURL:           dbURL,
+		Port:                  port,
+		GitHubClientID:        githubClientID,
+		GitHubClientSecret:    githubClientSecret,
+		GithubRedirectURI:     githubRedirectURI,
+		JWTSecret:             jwtSecret,
+		GithubAppId:           githubAppId,
+		GithubAppKey:          githubAppKey,
+		RateLimitGeneralRPM:   rateLimitGeneralRPM,
+		RateLimitGeneralBurst: rateLimitGeneralBurst,
+		RateLimitSyncRPM:      rateLimitSyncRPM,
+		RateLimitSyncBurst:    rateLimitSyncBurst,
+		RateLimitAuthRPM:      rateLimitAuthRPM,
+		RateLimitAuthBurst:    rateLimitAuthBurst,
 	}
 }
