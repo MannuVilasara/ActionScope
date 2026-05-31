@@ -97,12 +97,12 @@ func GithubCallback(cfg *config.Config) gin.HandlerFunc {
 func LogOut() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		c.SetCookie(
-			"token",  
-			"",          
-			-1,           
-			"/",         
-			"localhost", 
-			false,       
+			"token",
+			"",
+			-1,
+			"/",
+			"localhost",
+			false,
 			true,
 		)
 

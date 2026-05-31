@@ -1,7 +1,7 @@
 package config
 
 import (
-	"log"
+	"api/internal/logger"
 	"os"
 	"strconv"
 
@@ -23,7 +23,7 @@ type Config struct {
 	RateLimitSyncBurst    int
 	RateLimitAuthRPM      int
 	RateLimitAuthBurst    int
-	GithubWebhookSecret string
+	GithubWebhookSecret   string
 }
 
 func Load() *Config {
@@ -39,77 +39,77 @@ func Load() *Config {
 
 	githubClientID := os.Getenv("GITHUB_CLIENT_ID")
 	if githubClientID == "" {
-		log.Fatal("GITHUB_CLIENT_ID is not set")
+		logger.Fatal("GITHUB_CLIENT_ID is not set")
 	}
 
 	githubClientSecret := os.Getenv("GITHUB_CLIENT_SECRET")
 	if githubClientSecret == "" {
-		log.Fatal("GITHUB_CLIENT_SECRET is not set")
+		logger.Fatal("GITHUB_CLIENT_SECRET is not set")
 	}
 
 	githubRedirectURI := os.Getenv("GITHUB_REDIRECT_URI")
 	if githubRedirectURI == "" {
-		log.Fatal("GITHUB_REDIRECT_URI is not set")
+		logger.Fatal("GITHUB_REDIRECT_URI is not set")
 	}
 
 	jwtSecret := os.Getenv("JWT_SECRET")
 	if jwtSecret == "" {
-		log.Fatal("JWT_SECRET is not set")
+		logger.Fatal("JWT_SECRET is not set")
 	}
 
 	githubAppIdStr := os.Getenv("GITHUB_APP_ID")
 	if githubAppIdStr == "" {
-		log.Fatal("GITHUB_APP_ID is not set")
+		logger.Fatal("GITHUB_APP_ID is not set")
 	}
 	githubAppId, err := strconv.ParseInt(githubAppIdStr, 10, 64)
 	if err != nil {
-		log.Fatal("GITHUB_APP_ID is not a valid integer")
+		logger.Fatal("GITHUB_APP_ID is not a valid integer")
 	}
 
 	githubAppKey := os.Getenv("GITHUB_APP_KEY")
 	if githubAppKey == "" {
-		log.Fatal("GITHUB_APP_KEY is not set")
+		logger.Fatal("GITHUB_APP_KEY is not set")
 	}
 
 	rateLimitGeneralRPMStr := os.Getenv("RateLimitGeneralRPM")
 	rateLimitGeneralRPM, err := strconv.Atoi(rateLimitGeneralRPMStr)
 	if err != nil {
-		log.Fatal("RateLimitGeneralRPM is not set")
+		logger.Fatal("RateLimitGeneralRPM is not set")
 	}
 
 	rateLimitGeneralBurstStr := os.Getenv("RateLimitGeneralBurst")
 	rateLimitGeneralBurst, err := strconv.Atoi(rateLimitGeneralBurstStr)
 	if err != nil {
-		log.Fatal("RateLimitGeneralBurst is not set")
+		logger.Fatal("RateLimitGeneralBurst is not set")
 	}
 
 	rateLimitSyncRPMStr := os.Getenv("RateLimitSyncRPM")
 	rateLimitSyncRPM, err := strconv.Atoi(rateLimitSyncRPMStr)
 	if err != nil {
-		log.Fatal("RateLimitSyncRPM is not set")
+		logger.Fatal("RateLimitSyncRPM is not set")
 	}
 
 	rateLimitSyncBurstStr := os.Getenv("RateLimitSyncBurst")
 	rateLimitSyncBurst, err := strconv.Atoi(rateLimitSyncBurstStr)
 	if err != nil {
-		log.Fatal("RateLimitSyncBurst is not set")
+		logger.Fatal("RateLimitSyncBurst is not set")
 	}
 
 	rateLimitAuthRPMStr := os.Getenv("RateLimitAuthRPM")
 	rateLimitAuthRPM, err := strconv.Atoi(rateLimitAuthRPMStr)
 	if err != nil {
-		log.Fatal("RateLimitAuthRPM is not set")
+		logger.Fatal("RateLimitAuthRPM is not set")
 	}
 
 	rateLimitAuthBurstStr := os.Getenv("RateLimitAuthBurst")
 	rateLimitAuthBurst, err := strconv.Atoi(rateLimitAuthBurstStr)
 	if err != nil {
-		log.Fatal("RateLimitAuthBurst is not set")
+		logger.Fatal("RateLimitAuthBurst is not set")
 	}
 
 	githubWebhookSecret := os.Getenv("GITHUB_WEBHOOK_SECRET")
 	if githubWebhookSecret == "" {
-		log.Fatal("GITHUB_WEBHOOK_SECRET is not set")
+		logger.Fatal("GITHUB_WEBHOOK_SECRET is not set")
 	}
 
 	return &Config{
@@ -127,6 +127,6 @@ func Load() *Config {
 		RateLimitSyncBurst:    rateLimitSyncBurst,
 		RateLimitAuthRPM:      rateLimitAuthRPM,
 		RateLimitAuthBurst:    rateLimitAuthBurst,
-		GithubWebhookSecret: githubWebhookSecret,
+		GithubWebhookSecret:   githubWebhookSecret,
 	}
 }

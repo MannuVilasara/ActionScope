@@ -4,17 +4,16 @@ import (
 	"api/internal/config"
 	"net/http"
 
-	"github.com/bytedance/gopkg/util/logger"
+	"api/internal/logger"
+
 	"github.com/gin-gonic/gin"
 )
-
-
 
 func HandleGithubWebhook(cfg *config.Config) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		githubEvent := c.Request.Header.Get("X-GitHub-Event")
-		
-		switch githubEvent{
+
+		switch githubEvent {
 		case "installation":
 			logger.Info("Installation webhook request")
 		case "installation_repositories":

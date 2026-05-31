@@ -32,7 +32,7 @@ func CheckIfSyncRepoRequestValid(cfg *config.Config) gin.HandlerFunc {
 			c.AbortWithStatusJSON(http.StatusBadRequest, gin.H{"error": "X-Hub-Signature-256 must be present"})
 			return
 		}
-		
+
 		body, err := c.GetRawData()
 		if err != nil {
 			c.AbortWithStatusJSON(http.StatusBadRequest, gin.H{"error": "Failed to read request body"})
@@ -41,7 +41,7 @@ func CheckIfSyncRepoRequestValid(cfg *config.Config) gin.HandlerFunc {
 
 		signature := c.Request.Header.Get("X-Hub-Signature-256")
 
-		mac := hmac.New(sha256.New,[]byte(cfg.GithubWebhookSecret))
+		mac := hmac.New(sha256.New, []byte(cfg.GithubWebhookSecret))
 		mac.Write(body)
 		calculatedSignature := "sha256=" + hex.EncodeToString(mac.Sum(nil))
 

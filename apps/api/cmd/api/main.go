@@ -4,8 +4,8 @@ import (
 	"api/internal/config"
 	"api/internal/db"
 	"api/internal/handlers"
+	"api/internal/logger"
 	"api/internal/middleware"
-	"log"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
@@ -57,15 +57,14 @@ func main() {
 	github := v1.Group("/github")
 	{
 		github.POST("/repositories/sync",
-			middleware.Authenticate(cfg), 
-			middleware.RateLimiter(cfg.RateLimitSyncRPM, 
-			cfg.RateLimitSyncBurst), 
+			middleware.Authenticate(cfg),
+			middleware.RateLimiter(cfg.RateLimitSyncRPM,
+				cfg.RateLimitSyncBurst),
 			handlers.SyncRepositories(cfg),
 		)
 		github.POST("/webhook", middleware.CheckIfSyncRepoRequestValid(cfg), handlers.HandleGithubWebhook(cfg))
 	}
-
 	if err := router.Run(":" + cfg.Port); err != nil {
-		log.Fatalf("Failed to start server: %v", err)
+		logger.Fatal("Failed to start server: %v", err)
 	}
 }
