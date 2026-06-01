@@ -87,10 +87,7 @@ func GithubCallback(cfg *config.Config) gin.HandlerFunc {
 			true,        // 7. httpOnly: CRITICAL! Prevents JavaScript from stealing the token
 		)
 
-		c.JSON(http.StatusOK, gin.H{
-			"message": "User Registered Successfully",
-			"user":    dbUser,
-		})
+		c.Redirect(http.StatusTemporaryRedirect, fmt.Sprintf("%s?token=%s", cfg.FrontendURL, token))
 	}
 }
 

@@ -24,6 +24,7 @@ type Config struct {
 	RateLimitAuthRPM      int
 	RateLimitAuthBurst    int
 	GithubWebhookSecret   string
+	FrontendURL           string
 }
 
 func Load() *Config {
@@ -112,6 +113,11 @@ func Load() *Config {
 		logger.Fatal("GITHUB_WEBHOOK_SECRET is not set")
 	}
 
+	frontendURL := os.Getenv("FRONTEND_URL")
+	if frontendURL == "" {
+		logger.Fatal("FRONTEND_URL is not set")
+	}
+
 	return &Config{
 		DatabaseURL:           dbURL,
 		Port:                  port,
@@ -128,5 +134,6 @@ func Load() *Config {
 		RateLimitAuthRPM:      rateLimitAuthRPM,
 		RateLimitAuthBurst:    rateLimitAuthBurst,
 		GithubWebhookSecret:   githubWebhookSecret,
+		FrontendURL:           frontendURL,
 	}
 }
