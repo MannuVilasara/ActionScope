@@ -115,7 +115,7 @@ func Load() *Config {
 
 	frontendURL := os.Getenv("FRONTEND_URL")
 	if frontendURL == "" {
-		logger.Fatal("FRONTEND_URL is not set")
+		frontendURL = "http://localhost:3000"
 	}
 
 	return &Config{
