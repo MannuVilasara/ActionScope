@@ -32,59 +32,54 @@ export const Navbar = () => {
     <header className="sticky top-0 z-50 w-full px-4 py-4 md:px-8">
       <div className="mx-auto max-w-7xl flex items-center justify-between rounded-full border border-zinc-800 bg-black/60 px-6 py-3 backdrop-blur-md">
         {/* Logo */}
-        <div className="flex items-center gap-3">
-          <svg
-            width="24"
-            height="24"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className="text-white"
-          >
-            <circle cx="12" cy="12" r="10" />
-            <circle cx="12" cy="12" r="4" />
-            <line x1="4.93" y1="4.93" x2="9.17" y2="9.17" />
-            <line x1="19.07" y1="4.93" x2="14.83" y2="9.17" />
-            <line x1="14.83" y1="14.83" x2="19.07" y2="19.07" />
-            <line x1="9.17" y1="14.83" x2="4.93" y2="19.07" />
-          </svg>
-          <span className="font-mono text-base font-bold tracking-wider text-white">
-            ActionScope
-          </span>
-        </div>
+        <Link href="/">
+          <div className="flex items-center gap-3">
+            <svg
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="text-white"
+            >
+              <circle cx="12" cy="12" r="10" />
+              <circle cx="12" cy="12" r="4" />
+              <line x1="4.93" y1="4.93" x2="9.17" y2="9.17" />
+              <line x1="19.07" y1="4.93" x2="14.83" y2="9.17" />
+              <line x1="14.83" y1="14.83" x2="19.07" y2="19.07" />
+              <line x1="9.17" y1="14.83" x2="4.93" y2="19.07" />
+            </svg>
+            <span className="font-mono text-base font-bold tracking-wider text-white">
+              ActionScope
+            </span>
+          </div>
+        </Link>
 
         {/* Navigation Links */}
         <nav className="hidden md:flex items-center gap-1 text-sm font-medium text-zinc-400">
-          <a
-            href="#features"
+          <Link
+            href="/dashboard"
             className="rounded-full px-4 py-1.5 hover:text-white transition-colors duration-200"
           >
-            Features
-          </a>
+            Dashboard
+          </Link>
           <span className="text-zinc-800">/</span>
-          <a
-            href="#architecture"
-            className="rounded-full px-4 py-1.5 hover:text-white transition-colors duration-200"
-          >
-            Architecture
-          </a>
-          <span className="text-zinc-800">/</span>
-          <a
-            href="#pricing"
+          <Link
+            href="/#pricing"
             className="rounded-full px-4 py-1.5 hover:text-white transition-colors duration-200"
           >
             Pricing
-          </a>
+          </Link>
           <span className="text-zinc-800">/</span>
-          <a
-            href="#docs"
+          <Link
+            href="/#docs"
             className="rounded-full px-4 py-1.5 hover:text-white transition-colors duration-200"
           >
             Docs
-          </a>
+          </Link>
         </nav>
 
         {/* GitHub Auth CTA / User Profile */}

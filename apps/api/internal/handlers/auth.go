@@ -86,13 +86,8 @@ func GithubCallback(cfg *config.Config) gin.HandlerFunc {
 			false,       // 6. secure: Set to false for local development (true requires HTTPS)
 			true,        // 7. httpOnly: CRITICAL! Prevents JavaScript from stealing the token
 		)
-		if installationID != nil {
-			c.JSON(http.StatusOK, gin.H{
-				"data": dbUser,
-			})
-		} else {
-			c.Redirect(http.StatusTemporaryRedirect, cfg.FrontendURL)
-		}
+		redirectURL := fmt.Sprintf("%s?token=%s", cfg.FrontendURL, token)
+		c.Redirect(http.StatusTemporaryRedirect, redirectURL)
 	}
 }
 

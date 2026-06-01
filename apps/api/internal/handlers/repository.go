@@ -90,8 +90,11 @@ func SyncRepositories(cfg *config.Config) gin.HandlerFunc {
 			return
 		}
 
-		c.JSON(http.StatusOK, gin.H{"message": "Repositories synced successfully",
-			"count": len(repos)})
+		c.JSON(http.StatusOK, gin.H{
+			"message": "Repositories synced successfully",
+			"count":   len(repos),
+			"repositories": reposToUpsert,
+		})
 	}
 }
 
@@ -146,4 +149,23 @@ func fetchInstallationRepositories(token string) ([]githubRepo, error) {
 		return nil, err
 	}
 	return repoResp.Repositories, nil
+}
+
+func ListRepositories() gin.HandlerFunc {
+	return func(c *gin.Context) {
+		userVal, exists := c.Get("user")
+		if !exists {
+			c.JSON(http.StatusUnauthorized, gin.H{"error": "Unauthorized"})
+			return
+		}
+		dbUser := userVal.(*models.User)
+
+		repos, err := repository.GetRepositoriesByUserID(c.Request.Context(), dbUser.ID)
+		if err != nil {
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to retrieve repositories"})
+			return
+		}
+
+		c.JSON(http.StatusOK, repos)
+	}
 }

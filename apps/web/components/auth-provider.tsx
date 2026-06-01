@@ -1,11 +1,14 @@
 'use client'
 
 import React, { useEffect } from 'react'
+import { useRouter } from 'next/navigation'
 import { useUserStore } from '../store/useUserStore'
+import { toast } from 'sonner'
 
 
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const { setUser, clearUser, isAuthenticated } = useUserStore()
+  const router = useRouter()
 
   useEffect(() => {
     const searchParams = new URLSearchParams(window.location.search)
@@ -34,9 +37,13 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         .then((user) => {
           // Set user in Zustand store
           setUser(user)
+          toast.success('Successfully logged in! Welcome back.')
+          // Redirect to dashboard immediately on successful login
+          router.push('/dashboard')
         })
         .catch((err) => {
           console.error('Initial login validation failed:', err)
+          toast.error('Authentication failed. Please try again.')
           clearUser()
         })
     } else if (isAuthenticated) {

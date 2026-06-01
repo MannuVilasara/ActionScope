@@ -92,3 +92,39 @@ func BulkUpsertRepositories(ctx context.Context, repos []*models.Repository) err
 
 	return nil
 }
+
+func GetRepositoriesByUserID(ctx context.Context, userID string) ([]*models.Repository, error) {
+	query := `
+		SELECT id, github_repo_id, user_id, name, full_name, description, private, url, synced_at
+		FROM repositories
+		WHERE user_id = $1
+		ORDER BY name ASC
+	`
+	rows, err := db.Pool.Query(ctx, query, userID)
+	if err != nil {
+		return nil, fmt.Errorf("failed to query repositories: %w", err)
+	}
+	defer rows.Close()
+
+	var repos []*models.Repository
+	for rows.Next() {
+		var repo models.Repository
+		err := rows.Scan(
+			&repo.ID,
+			&repo.GithubRepoId,
+			&repo.UserID,
+			&repo.Name,
+			&repo.FullName,
+			&repo.Description,
+			&repo.IsPrivate,
+			&repo.Url,
+			&repo.SyncedAt,
+		)
+		if err != nil {
+			return nil, fmt.Errorf("failed to scan repository row: %w", err)
+		}
+		repos = append(repos, &repo)
+	}
+
+	return repos, nil
+}
