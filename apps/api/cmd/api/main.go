@@ -62,7 +62,7 @@ func main() {
 
 	github := v1.Group("/github")
 	{
-		github.POST("/repositories/sync",
+		github.GET("/repositories/sync",
 			middleware.Authenticate(cfg),
 			middleware.RateLimiter(cfg.RateLimitSyncRPM,
 				cfg.RateLimitSyncBurst),

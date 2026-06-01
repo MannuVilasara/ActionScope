@@ -11,7 +11,7 @@ type PlanLimits struct {
 
 var PlanConfigs = map[string]PlanLimits{
 	"free": {
-		MaxRepositories:      3,
+		MaxRepositories:      5,
 		MaxWorkflowsPerMonth: 100,
 		PriceMonthlyCents:    0,
 	},
