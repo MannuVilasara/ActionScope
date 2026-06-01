@@ -11,27 +11,6 @@ import (
 	"github.com/google/uuid"
 )
 
-func CreateUser(ctx context.Context, user models.User) error {
-	query := `
-	INSERT INTO users(id, github_id, username, avatar_url, created_at, updated_at) VALUES($1, $2, $3, $4, $5, $6)
-	`
-
-	_, err := db.Pool.Exec(ctx, query,
-		user.ID,
-		user.GithubID,
-		user.Username,
-		user.AvatarURL,
-		user.CreatedAt,
-		user.UpdatedAt,
-	)
-
-	if err != nil {
-		return fmt.Errorf("failed to create user: %w", err)
-	}
-
-	return nil
-}
-
 func UpsertUserByGithubID(ctx context.Context, githubID int64, username, avatarURL string, installationID *int64) (*models.User, error) {
 	newID := uuid.New().String()
 	now := time.Now()
@@ -45,12 +24,12 @@ func UpsertUserByGithubID(ctx context.Context, githubID int64, username, avatarU
 			avatar_url = EXCLUDED.avatar_url,
 			updated_at = EXCLUDED.updated_at,
 			github_installation_id = COALESCE(EXCLUDED.github_installation_id, users.github_installation_id)
-		RETURNING id, github_id, username, avatar_url, created_at, updated_at, github_installation_id
+		RETURNING id, github_id, username, avatar_url, created_at, updated_at, github_installation_id, plan
 	`
 
 	var u models.User
 	err := db.Pool.QueryRow(ctx, query, newID, githubID, username, avatarURL, now, now, installationID).Scan(
-		&u.ID, &u.GithubID, &u.Username, &u.AvatarURL, &u.CreatedAt, &u.UpdatedAt, &u.GithubInstallationID,
+		&u.ID, &u.GithubID, &u.Username, &u.AvatarURL, &u.CreatedAt, &u.UpdatedAt, &u.GithubInstallationID, &u.Plan,
 	)
 
 	if err != nil {
@@ -62,7 +41,7 @@ func UpsertUserByGithubID(ctx context.Context, githubID int64, username, avatarU
 
 func GetUserByID(ctx context.Context, id string) (*models.User, error) {
 	query := `
-	SELECT id,github_id,username,avatar_url,github_installation_id,created_at,updated_at
+	SELECT id,github_id,username,avatar_url,github_installation_id,plan,created_at,updated_at
 	FROM users
 	WHERE id=$1
 	`
@@ -73,6 +52,7 @@ func GetUserByID(ctx context.Context, id string) (*models.User, error) {
 		&u.Username,
 		&u.AvatarURL,
 		&u.GithubInstallationID,
+		&u.Plan,
 		&u.CreatedAt,
 		&u.UpdatedAt,
 	)
