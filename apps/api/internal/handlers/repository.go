@@ -61,8 +61,20 @@ func SyncRepositories(cfg *config.Config) gin.HandlerFunc {
 			return
 		}
 
+		planLimits := models.GetPlanLimits(dbUser.Plan)
+		if planLimits.MaxRepositories != models.UNLIMITED && len(repos) > planLimits.MaxRepositories {
+			c.JSON(http.StatusPaymentRequired, gin.H{
+				"error": fmt.Sprintf(
+					"Repository limit exceeded. Your GitHub installation has %d repositories, but your '%s' plan only allows %d. Please upgrade or remove repositories from the GitHub app.",
+					len(repos), dbUser.Plan, planLimits.MaxRepositories,
+				),
+			})
+			return
+		}
+
+		var reposToUpsert []*models.Repository
 		for _, r := range repos {
-			repository.UpsertRepository(c.Request.Context(), &models.Repository{
+			reposToUpsert = append(reposToUpsert, &models.Repository{
 				GithubRepoId: r.ID,
 				UserID:       dbUser.ID,
 				Name:         r.Name,
@@ -71,6 +83,11 @@ func SyncRepositories(cfg *config.Config) gin.HandlerFunc {
 				IsPrivate:    r.Private,
 				Url:          r.HTMLURL,
 			})
+		}
+
+		if err := repository.BulkUpsertRepositories(c.Request.Context(), reposToUpsert); err != nil {
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to sync repositories to database"})
+			return
 		}
 
 		c.JSON(http.StatusOK, gin.H{"message": "Repositories synced successfully",
