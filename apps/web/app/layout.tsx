@@ -31,7 +31,7 @@ export default function RootLayout({
     >
       <body className="min-h-full flex flex-col" suppressHydrationWarning>
         <AuthProvider>{children}</AuthProvider>
-        <Toaster />
+        <Toaster position="bottom-right" theme="dark" />
       </body>
     </html>
   );

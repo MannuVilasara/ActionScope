@@ -2,17 +2,59 @@
 
 import React, { useState } from 'react'
 import { useUserStore } from '../../store/useUserStore'
+import { toast } from 'sonner'
 
 export const ConfigAppPanel = () => {
   const { user } = useUserStore()
   const [copied, setCopied] = useState(false)
+  const [checking, setChecking] = useState(false)
 
   const isConfigured = user && user.github_installation_id !== null
+  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:8080'
 
   const handleCopy = () => {
     navigator.clipboard.writeText('npm install -g @actionscope/cli && actionscope login')
     setCopied(true)
+    toast.success('CLI command copied to clipboard')
     setTimeout(() => setCopied(false), 2000)
+  }
+
+  const handleConfigure = async (e: React.MouseEvent<HTMLButtonElement>) => {
+    e.preventDefault()
+    if (!user) {
+      toast.error('You must be logged in to configure GitHub')
+      return
+    }
+
+    setChecking(true)
+    try {
+      const res = await fetch(`${baseUrl}/api/v1/repositories`, {
+        method: 'GET',
+        credentials: 'include',
+      })
+
+      if (!res.ok) {
+        throw new Error('Failed to retrieve repositories')
+      }
+
+      const repos = await res.json()
+      const repoCount = repos ? repos.length : 0
+
+      if (user.plan === 'free' && repoCount >= 5) {
+        toast.error('Free limit exceeded. Add billing to continue.', {
+          description: 'You have reached the maximum of 5 repositories allowed on the free plan.',
+        })
+        return
+      }
+
+      toast.success('Redirecting to GitHub App configuration...')
+      window.open('https://github.com/apps/actionscope-local/installations/new', '_blank', 'noopener,noreferrer')
+    } catch (err) {
+      console.error(err)
+      toast.error('Failed to verify repository limit. Please try again.')
+    } finally {
+      setChecking(false)
+    }
   }
 
   return (
@@ -80,14 +122,13 @@ export const ConfigAppPanel = () => {
           </p>
 
           <div className="mt-6">
-            <a
-              href="https://github.com/apps/actionscope-local/installations/new"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="block w-full rounded-lg bg-white py-3 text-center font-mono text-xs font-bold text-black hover:bg-zinc-200 transition-colors"
+            <button
+              onClick={handleConfigure}
+              disabled={checking}
+              className="block w-full rounded-lg bg-white py-3 text-center font-mono text-xs font-bold text-black hover:bg-zinc-200 transition-colors disabled:opacity-50 cursor-pointer"
             >
-              Configure ActionScope
-            </a>
+              {checking ? 'Checking limits...' : 'Configure ActionScope'}
+            </button>
           </div>
         </div>
       )}

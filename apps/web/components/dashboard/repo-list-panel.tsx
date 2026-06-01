@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react'
 import { useUserStore } from '../../store/useUserStore'
+import { toast } from 'sonner'
 
 interface Repository {
   id: string
@@ -46,6 +47,7 @@ export const RepoListPanel = () => {
   const handleSync = async () => {
     setLoading(true)
     setError(null)
+    const toastId = toast.loading('Syncing repositories from GitHub...')
     try {
       const res = await fetch(`${baseUrl}/api/v1/github/repositories/sync`, {
         method: 'GET',
@@ -54,14 +56,18 @@ export const RepoListPanel = () => {
 
       if (res.status === 402) {
         const data = await res.json()
-        setError(data.error || 'Repository limit exceeded. Please upgrade your plan.')
+        const errMsg = data.error || 'Repository limit exceeded. Please upgrade your plan.'
+        setError(errMsg)
+        toast.error(errMsg, { id: toastId })
         setLoading(false)
         return
       }
 
       if (res.status === 400) {
         const data = await res.json()
-        setError(data.error || 'Please configure the GitHub App first.')
+        const errMsg = data.error || 'Please configure the GitHub App first.'
+        setError(errMsg)
+        toast.error(errMsg, { id: toastId })
         setLoading(false)
         return
       }
@@ -78,9 +84,12 @@ export const RepoListPanel = () => {
         // Fallback: refetch repos from DB
         await fetchRepos()
       }
+      toast.success('Repositories synced successfully!', { id: toastId })
     } catch (err) {
       console.error('Sync failed:', err)
-      setError('An error occurred while syncing repositories. Please check connection.')
+      const errMsg = 'An error occurred while syncing repositories. Please check connection.'
+      setError(errMsg)
+      toast.error(errMsg, { id: toastId })
     } finally {
       setLoading(false)
     }
