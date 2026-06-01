@@ -53,6 +53,8 @@ func main() {
 			c.JSON(http.StatusOK, user)
 		})
 
+		protected.GET("/repositories", handlers.ListRepositories())
+
 		protected.GET("/test", middleware.RateLimiter(cfg.RateLimitGeneralRPM, cfg.RateLimitGeneralBurst), func(c *gin.Context) {
 			c.JSON(http.StatusOK, gin.H{
 				"message": "Protected route",
