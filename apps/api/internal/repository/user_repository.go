@@ -63,3 +63,31 @@ func GetUserByID(ctx context.Context, id string) (*models.User, error) {
 
 	return &u, nil
 }
+
+func GetUserByInstallationID(ctx context.Context, installationID *int64) (*models.User, error) {
+	if installationID == nil {
+		return nil, fmt.Errorf("installation ID is nil")
+	}
+	query := `
+	SELECT id,github_id,username,avatar_url,github_installation_id,plan,created_at,updated_at
+	FROM users
+	WHERE github_installation_id=$1
+	`
+	var u models.User
+	err := db.Pool.QueryRow(ctx, query, installationID).Scan(
+		&u.ID,
+		&u.GithubID,
+		&u.Username,
+		&u.AvatarURL,
+		&u.GithubInstallationID,
+		&u.Plan,
+		&u.CreatedAt,
+		&u.UpdatedAt,
+	)
+
+	if err != nil {
+		return nil, fmt.Errorf("Failed to get user by installation id %w", err)
+	}
+
+	return &u, nil
+}

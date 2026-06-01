@@ -2,30 +2,79 @@ package handlers
 
 import (
 	"api/internal/config"
+	"api/internal/models"
+	"api/internal/repository"
+	"context"
+	"fmt"
 	"net/http"
+	"time"
 
 	"api/internal/logger"
 
 	"github.com/gin-gonic/gin"
 )
 
+type githubWebhookPayload struct {
+	Installation struct {
+		ID int64 `json:"id"`
+	} `json:"installation"`
+}
+
+func hasLimitReached(ctx context.Context, user *models.User) (bool, error) {
+	limits := models.GetPlanLimits(user.Plan)
+	if limits.MaxWorkflowsPerMonth == models.UNLIMITED {
+		return false, nil
+	}
+
+	currentMonth := time.Now().Format("2006-01")
+	usage, err := repository.IncrementWorkflowUsage(ctx, user.ID, currentMonth)
+	if err != nil {
+		return false, fmt.Errorf("failed to increment user usage: %w", err)
+	}
+
+	if usage > limits.MaxWorkflowsPerMonth {
+		return true, nil
+	}
+	return false, nil
+}
+
 func HandleGithubWebhook(cfg *config.Config) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		githubEvent := c.Request.Header.Get("X-GitHub-Event")
+
+		var payload githubWebhookPayload
+		if err := c.ShouldBindJSON(&payload); err != nil {
+			logger.Error("Failed to parse webhook payload: %v", err)
+			c.JSON(http.StatusBadRequest, gin.H{"error": "Failed to parse webhook payload"})
+			return
+		}
+
+		user, err := repository.GetUserByInstallationID(c.Request.Context(), &payload.Installation.ID)
+		if err != nil {
+			logger.Error("Failed to get user for installation ID %d: %v", payload.Installation.ID, err)
+			c.JSON(http.StatusUnauthorized, gin.H{"error": "Unauthorized"})
+			return
+		}
 
 		switch githubEvent {
 		case "installation":
 			logger.Info("Installation webhook request")
 		case "installation_repositories":
 			logger.Info("Installation repositories webhook request")
-		case "pull_request":
-			logger.Info("Pull request webhook request")
-		case "push":
-			logger.Info("Push webhook request")
-		case "release":
-			logger.Info("Release webhook request")
+		case "pull_request", "push", "release":
+			limitReached, err := hasLimitReached(c.Request.Context(), user)
+			if err != nil {
+				logger.Error("Failed to check limit: %v", err)
+				c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to check limit"})
+				return
+			} else if limitReached {
+				logger.Info("User %s exceeded workflow limit", user.ID)
+				c.JSON(http.StatusPaymentRequired, gin.H{"error": "Workflow limit exceeded"})
+				return
+			}
+			logger.Info("%s webhook request for user %s", githubEvent, user.ID)
 		default:
-			logger.Info("Unknown webhook request")
+			logger.Info("Unknown webhook request: %s", githubEvent)
 		}
 		c.JSON(http.StatusOK, gin.H{
 			"message": "Webhook received successfully",
