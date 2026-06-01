@@ -20,6 +20,7 @@ func main() {
 	db.RunMigrations(cfg.DatabaseURL)
 
 	router := gin.Default()
+	router.Use(middleware.CORS(cfg.FrontendURL))
 
 	v1 := router.Group("/api/v1")
 	{
@@ -46,6 +47,11 @@ func main() {
 	protected := v1.Group("/")
 	{
 		protected.Use(middleware.Authenticate(cfg))
+
+		protected.GET("/me", func(c *gin.Context) {
+			user, _ := c.Get("user")
+			c.JSON(http.StatusOK, user)
+		})
 
 		protected.GET("/test", middleware.RateLimiter(cfg.RateLimitGeneralRPM, cfg.RateLimitGeneralBurst), func(c *gin.Context) {
 			c.JSON(http.StatusOK, gin.H{
