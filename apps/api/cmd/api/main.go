@@ -6,6 +6,7 @@ import (
 	"api/internal/handlers"
 	"api/internal/logger"
 	"api/internal/middleware"
+	"api/internal/workers"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
@@ -75,6 +76,9 @@ func main() {
 		)
 		github.POST("/webhook", middleware.CheckIfSyncRepoRequestValid(cfg), handlers.HandleGithubWebhook(cfg))
 	}
+
+	go workers.StartWorkerService(cfg.RedisURL)
+
 	if err := router.Run(":" + cfg.Port); err != nil {
 		logger.Fatal("Failed to start server: %v", err)
 	}
