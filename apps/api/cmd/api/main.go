@@ -15,9 +15,12 @@ func main() {
 
 	cfg := config.Load()
 
+	// db related operations
 	db.Connect(cfg.DatabaseURL)
-
 	db.RunMigrations(cfg.DatabaseURL)
+
+	// redis stuff
+	db.InitRedis(cfg.RedisURL)
 
 	router := gin.Default()
 	router.Use(middleware.CORS(cfg.FrontendURL))

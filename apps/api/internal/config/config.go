@@ -24,6 +24,7 @@ type Config struct {
 	RateLimitAuthRPM      int
 	RateLimitAuthBurst    int
 	GithubWebhookSecret   string
+	RedisURL              string
 	FrontendURL           string
 }
 
@@ -113,6 +114,12 @@ func Load() *Config {
 		logger.Fatal("GITHUB_WEBHOOK_SECRET is not set")
 	}
 
+	redisUrl := os.Getenv("REDIS_URL")
+	if redisUrl == "" {
+		logger.Warn("RedisUrl wasn't set. using default")
+		redisUrl = "redis://localhost:6379"
+	}
+
 	frontendURL := os.Getenv("FRONTEND_URL")
 	if frontendURL == "" {
 		frontendURL = "http://localhost:3000"
@@ -134,6 +141,7 @@ func Load() *Config {
 		RateLimitAuthRPM:      rateLimitAuthRPM,
 		RateLimitAuthBurst:    rateLimitAuthBurst,
 		GithubWebhookSecret:   githubWebhookSecret,
+		RedisURL:              redisUrl,
 		FrontendURL:           frontendURL,
 	}
 }
