@@ -16,7 +16,12 @@ interface Repository {
   synced_at: string
 }
 
-export const RepoListPanel = () => {
+interface RepoListPanelProps {
+  linkedRepos?: string[]
+  onToggleRepo?: (repoName: string) => void
+}
+
+export const RepoListPanel = ({ linkedRepos = [], onToggleRepo }: RepoListPanelProps) => {
   const { user } = useUserStore()
   const [repos, setRepos] = useState<Repository[]>([])
   const [search, setSearch] = useState('')
@@ -203,9 +208,21 @@ export const RepoListPanel = () => {
                 </div>
 
                 <div>
-                  <button className="rounded border border-zinc-800 bg-zinc-950 px-4 py-1.5 font-mono text-xs text-zinc-400 hover:border-white hover:text-white transition-all cursor-pointer">
-                    Observe
-                  </button>
+                  {(() => {
+                    const isLinked = linkedRepos.includes(repo.full_name)
+                    return (
+                      <button
+                        onClick={() => onToggleRepo?.(repo.full_name)}
+                        className={`rounded border px-4 py-1.5 font-mono text-xs transition-all cursor-pointer ${
+                          isLinked
+                            ? 'border-purple-500 bg-[#3b0764] text-white hover:bg-purple-800'
+                            : 'border-zinc-800 bg-zinc-950 text-zinc-400 hover:border-white hover:text-white'
+                        }`}
+                      >
+                        {isLinked ? 'Observing' : 'Observe'}
+                      </button>
+                    )
+                  })()}
                 </div>
               </div>
             ))}
