@@ -7,18 +7,15 @@ import { useUserStore } from '../store/useUserStore'
 export const Navbar = () => {
   const { user, isAuthenticated, clearUser } = useUserStore()
   const [mounted, setMounted] = useState(false)
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
   useEffect(() => {
-    setMounted(false)
     setMounted(true)
   }, [])
 
   const handleLogout = () => {
-    // Clear cookie
     document.cookie = 'token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:01 GMT;'
-    // Clear store
     clearUser()
-    // Call backend logout
     const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:8080'
     fetch(`${baseUrl}/api/v1/auth/logout`, { credentials: 'include' })
       .finally(() => {
@@ -28,78 +25,187 @@ export const Navbar = () => {
 
   const showUser = mounted && isAuthenticated && user
 
+  const leftRoutes = [
+    { label: 'Product', href: '/#features' },
+    { label: 'Developers', href: '/#architecture' },
+    { label: 'Solutions', href: '/#features' },
+    { label: 'Pricing', href: '/#pricing' },
+    { label: 'Company', href: '/#about' }
+  ]
+
   return (
-    <header className="sticky top-0 z-50 w-full px-4 py-4 md:px-8">
-      <div className="mx-auto max-w-7xl flex items-center justify-between rounded-full border border-zinc-800 bg-black/60 px-6 py-3 backdrop-blur-md">
-        {/* Logo */}
-        <Link href="/">
-          <div className="flex items-center gap-3">
-            <svg
-              width="24"
-              height="24"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="text-white"
-            >
-              <circle cx="12" cy="12" r="10" />
-              <circle cx="12" cy="12" r="4" />
-              <line x1="4.93" y1="4.93" x2="9.17" y2="9.17" />
-              <line x1="19.07" y1="4.93" x2="14.83" y2="9.17" />
-              <line x1="14.83" y1="14.83" x2="19.07" y2="19.07" />
-              <line x1="9.17" y1="14.83" x2="4.93" y2="19.07" />
-            </svg>
-            <span className="font-mono text-base font-bold tracking-wider text-white">
-              ActionScope
-            </span>
+    <header className="sticky top-0 z-50 w-full flex flex-col">
+      {/* Top Banner: Render style green-teal-purple gradient */}
+      <div className="w-full bg-gradient-to-r from-[#170535] via-[#0b543e] to-[#66e2a7] py-2.5 px-4 flex items-center justify-center gap-3 text-center text-white border-b border-zinc-900/40 select-none">
+        <span className="font-sans text-[11px] font-semibold tracking-wide">
+          Join us for ActionScope's summer release event in SF
+        </span>
+        <a
+          href="#event"
+          className="inline-flex items-center gap-1 bg-black hover:bg-zinc-900 text-white font-sans text-[10px] font-bold px-3 py-1 rounded transition-colors duration-200"
+        >
+          Get your ticket
+          <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" className="ml-0.5">
+            <polyline points="9 18 15 12 9 6" />
+          </svg>
+        </a>
+      </div>
+
+      {/* Main Navbar */}
+      <div className="w-full bg-[#0a0a0c]/95 border-b border-zinc-900/60 backdrop-blur-md">
+        <div className="mx-auto max-w-7xl px-4 md:px-8 h-16 flex items-center justify-between">
+          
+          {/* Left Side: Logo & Navigation */}
+          <div className="flex items-center gap-10">
+            {/* Brand Logo */}
+            <Link href="/">
+              <div className="flex items-center gap-2 group cursor-pointer">
+                {/* Folded ribbon/connector circle SVG */}
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                  className="text-white group-hover:rotate-3 transition-transform duration-200"
+                >
+                  <circle cx="7" cy="12" r="5" />
+                  <circle cx="17" cy="12" r="5" className="opacity-90" />
+                  <path d="M7 7h10v10H7z" className="opacity-95" />
+                </svg>
+                <span className="font-sans text-[17px] font-black tracking-tight text-white">
+                  ActionScope
+                </span>
+              </div>
+            </Link>
+
+            {/* Left Nav routes (Desktop Only) */}
+            <nav className="hidden md:flex items-center gap-6">
+              {leftRoutes.map((route, idx) => (
+                <Link
+                  key={idx}
+                  href={route.href}
+                  className="font-sans text-[13px] font-medium text-zinc-400 hover:text-white transition-colors duration-150"
+                >
+                  {route.label}
+                </Link>
+              ))}
+            </nav>
           </div>
-        </Link>
 
-        {/* Navigation Links */}
-        <nav className="hidden md:flex items-center gap-1 text-sm font-medium text-zinc-400">
-          <Link
-            href="/dashboard"
-            className="rounded-full px-4 py-1.5 hover:text-white transition-colors duration-200"
-          >
-            Dashboard
-          </Link>
-          <span className="text-zinc-800">/</span>
-          <Link
-            href="/#pricing"
-            className="rounded-full px-4 py-1.5 hover:text-white transition-colors duration-200"
-          >
-            Pricing
-          </Link>
-          <span className="text-zinc-800">/</span>
-          <Link
-            href="/#docs"
-            className="rounded-full px-4 py-1.5 hover:text-white transition-colors duration-200"
-          >
-            Docs
-          </Link>
-        </nav>
+          {/* Right Side: Contact, Auth status & CTA */}
+          <div className="hidden md:flex items-center gap-6">
+            <Link
+              href="/#contact"
+              className="font-sans text-[13px] font-medium text-zinc-400 hover:text-white transition-colors duration-150"
+            >
+              Contact
+            </Link>
 
-        {/* GitHub Auth CTA / User Profile */}
-        <div>
+            {showUser ? (
+              <div className="flex items-center gap-4">
+                <div className="flex items-center gap-2 rounded bg-zinc-900/40 border border-zinc-850 py-1 pl-1 pr-3">
+                  {user.avatar_url && (
+                    <img
+                      src={user.avatar_url}
+                      alt={user.username}
+                      className="h-5 w-5 rounded-full border border-zinc-800 bg-zinc-950"
+                    />
+                  )}
+                  <span className="font-mono text-[10px] text-zinc-300">{user.username}</span>
+                </div>
+                <Link
+                  href="/dashboard"
+                  className="bg-white hover:bg-zinc-200 text-black text-xs font-bold px-4 py-2 rounded transition-colors duration-200 shadow-sm"
+                >
+                  Dashboard
+                </Link>
+                <button
+                  onClick={handleLogout}
+                  className="font-sans text-[13px] font-medium text-zinc-400 hover:text-white transition-colors duration-150"
+                >
+                  Log out
+                </button>
+              </div>
+            ) : (
+              <Link
+                href="/auth"
+                className="bg-white hover:bg-zinc-200 text-black text-xs font-bold px-4 py-2 rounded transition-colors duration-200 shadow-sm"
+              >
+                Dashboard
+              </Link>
+            )}
+          </div>
+
+          {/* Hamburger Mobile Menu Toggle Button */}
+          <button
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            className="md:hidden p-2 text-zinc-400 hover:text-white transition-colors focus:outline-none"
+            aria-label="Toggle navigation menu"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+              {mobileMenuOpen ? (
+                <line x1="18" y1="6" x2="6" y2="18" />
+              ) : (
+                <>
+                  <line x1="3" y1="12" x2="21" y2="12" />
+                  <line x1="3" y1="6" x2="21" y2="6" />
+                  <line x1="3" y1="18" x2="21" y2="18" />
+                </>
+              )}
+            </svg>
+          </button>
+
+        </div>
+      </div>
+
+      {/* Mobile Drawer Navigation Menu */}
+      {mobileMenuOpen && (
+        <div className="md:hidden w-full bg-[#0a0a0c] border-b border-zinc-900 py-6 px-6 flex flex-col space-y-4">
+          {leftRoutes.map((route, idx) => (
+            <Link
+              key={idx}
+              href={route.href}
+              onClick={() => setMobileMenuOpen(false)}
+              className="font-sans text-sm font-medium text-zinc-400 hover:text-white transition-colors py-1"
+            >
+              {route.label}
+            </Link>
+          ))}
+          <Link
+            href="/#contact"
+            onClick={() => setMobileMenuOpen(false)}
+            className="font-sans text-sm font-medium text-zinc-400 hover:text-white transition-colors py-1"
+          >
+            Contact
+          </Link>
+
+          <hr className="border-zinc-900 my-2" />
+
           {showUser ? (
-            <div className="flex items-center gap-4">
-              <div className="flex items-center gap-2">
+            <div className="flex flex-col space-y-3 pt-2">
+              <div className="flex items-center gap-2 rounded bg-zinc-900/30 border border-zinc-850 py-1.5 px-3 self-start">
                 {user.avatar_url && (
                   <img
                     src={user.avatar_url}
                     alt={user.username}
-                    className="h-6 w-6 rounded-full border border-zinc-700 bg-zinc-950"
+                    className="h-5 w-5 rounded-full border border-zinc-800"
                   />
                 )}
                 <span className="font-mono text-xs text-zinc-300">{user.username}</span>
               </div>
-              <span className="text-zinc-800">/</span>
+              <Link
+                href="/dashboard"
+                onClick={() => setMobileMenuOpen(false)}
+                className="bg-white hover:bg-zinc-200 text-black text-xs font-bold py-2.5 rounded text-center transition-colors"
+              >
+                Dashboard
+              </Link>
               <button
-                onClick={handleLogout}
-                className="font-mono text-xs text-zinc-400 hover:text-white transition-colors duration-200 cursor-pointer"
+                onClick={() => {
+                  setMobileMenuOpen(false)
+                  handleLogout()
+                }}
+                className="text-left font-sans text-sm font-medium text-zinc-400 hover:text-white transition-colors py-1"
               >
                 Log out
               </button>
@@ -107,22 +213,14 @@ export const Navbar = () => {
           ) : (
             <Link
               href="/auth"
-              className="inline-flex items-center gap-2 rounded-full border border-zinc-800 bg-zinc-950 px-4 py-1.5 font-mono text-xs font-medium text-zinc-300 hover:border-zinc-500 hover:bg-white hover:text-black transition-all duration-200"
+              onClick={() => setMobileMenuOpen(false)}
+              className="bg-white hover:bg-zinc-200 text-black text-xs font-bold py-2.5 rounded text-center transition-colors shadow-sm"
             >
-              <svg
-                width="14"
-                height="14"
-                viewBox="0 0 24 24"
-                fill="currentColor"
-                className="current-color"
-              >
-                <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z" />
-              </svg>
-              <span>Log in</span>
+              Dashboard
             </Link>
           )}
         </div>
-      </div>
+      )}
     </header>
   )
 }
