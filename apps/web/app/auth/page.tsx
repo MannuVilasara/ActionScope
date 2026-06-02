@@ -7,12 +7,9 @@ import { AuthCard } from '../../components/auth-card'
 export default function AuthPage() {
     return (
         <div className="min-h-screen bg-black text-white relative overflow-hidden flex flex-col justify-between p-6 md:p-12 selection:bg-white selection:text-black bg-grid-pattern">
-            
-            {/* Corner Ambient Glows (Homepage Theme) */}
             <div className="absolute top-[10%] left-[10%] w-[35%] h-[35%] rounded-full bg-purple-500/5 blur-[120px] pointer-events-none z-0" />
             <div className="absolute bottom-[10%] right-[10%] w-[35%] h-[35%] rounded-full bg-emerald-500/5 blur-[120px] pointer-events-none z-0" />
 
-            {/* Top Header Row / Mini-Navbar Brand */}
             <div className="w-full flex items-center justify-between z-10 border-b border-zinc-900/40 pb-4 max-w-7xl mx-auto">
                 <Link href="/">
                     <div className="flex items-center gap-2 group cursor-pointer">
@@ -35,7 +32,7 @@ export default function AuthPage() {
 
                 <Link
                     href="/"
-                    className="inline-flex items-center gap-1.5 text-zinc-500 hover:text-white font-mono text-[10px] uppercase tracking-widest transition-colors duration-200"
+                    className="inline-flex items-center gap-1.5 text-zinc-550 hover:text-white font-mono text-[10px] uppercase tracking-widest transition-colors duration-200"
                 >
                     <svg
                         width="10"
@@ -54,10 +51,8 @@ export default function AuthPage() {
                 </Link>
             </div>
 
-            {/* Centered Login Card */}
             <AuthCard />
 
-            {/* Footer Legal Disclaimers */}
             <div className="w-full text-center z-10 font-mono text-[9px] text-zinc-650 uppercase tracking-wider max-w-7xl mx-auto border-t border-zinc-900/40 pt-4">
                 By signing in, you agree to our{' '}
                 <a

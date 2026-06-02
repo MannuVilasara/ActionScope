@@ -9,10 +9,8 @@ export const AuthCard = () => {
     <div className="flex-1 flex flex-col items-center justify-center max-w-sm mx-auto w-full z-10 py-10">
       <div className="w-full bg-[#0c0c0e]/95 border border-zinc-900 rounded-lg p-8 shadow-2xl relative z-10 flex flex-col items-center overflow-hidden">
         
-        {/* Top Accent Gradient Border (from homepage card style) */}
         <div className="absolute top-0 right-0 left-0 h-0.5 bg-gradient-to-r from-zinc-700 via-zinc-400 to-zinc-700"></div>
 
-        {/* Connected Circles Logo Icon */}
         <div className="mb-6 flex h-11 w-11 items-center justify-center rounded-lg border border-zinc-900 bg-zinc-950 text-white">
           <svg
             width="20"
@@ -27,7 +25,6 @@ export const AuthCard = () => {
           </svg>
         </div>
 
-        {/* Text Headers */}
         <h2 className="text-base font-bold tracking-tight text-white font-sans text-center">
           Log in to ActionScope
         </h2>
@@ -35,7 +32,6 @@ export const AuthCard = () => {
           Sync and observe your GitHub Actions workflows in high definition.
         </p>
 
-        {/* GitHub OAuth Button */}
         <div className="mt-6 w-full">
           <a
             href={`${baseUrl}/api/v1/auth/github/login`}
@@ -54,7 +50,6 @@ export const AuthCard = () => {
           </a>
         </div>
 
-        {/* Monospace telemetry logs status block (Homepage / Observability theme) */}
         <div className="mt-8 w-full border-t border-zinc-900/60 pt-4 flex flex-col space-y-1.5 font-mono text-[9px] text-zinc-500">
           <div className="flex items-center justify-between">
             <span>API INGRESS</span>

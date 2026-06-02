@@ -35,7 +35,6 @@ export const Navbar = () => {
 
   return (
     <header className="sticky top-0 z-50 w-full flex flex-col">
-      {/* Top Banner: Render style green-teal-purple gradient */}
       <div className="w-full bg-gradient-to-r from-[#170535] via-[#0b543e] to-[#66e2a7] py-2.5 px-4 flex items-center justify-center gap-3 text-center text-white border-b border-zinc-900/40 select-none">
         <span className="font-sans text-[11px] font-semibold tracking-wide">
           Join us for ActionScope's summer release event in SF
@@ -51,16 +50,12 @@ export const Navbar = () => {
         </a>
       </div>
 
-      {/* Main Navbar */}
       <div className="w-full bg-[#0a0a0c]/95 border-b border-zinc-900/60 backdrop-blur-md">
         <div className="mx-auto max-w-7xl px-4 md:px-8 h-16 flex items-center justify-between">
           
-          {/* Left Side: Logo & Navigation */}
           <div className="flex items-center gap-10">
-            {/* Brand Logo */}
             <Link href="/">
               <div className="flex items-center gap-2 group cursor-pointer">
-                {/* Folded ribbon/connector circle SVG */}
                 <svg
                   width="18"
                   height="18"
@@ -78,7 +73,6 @@ export const Navbar = () => {
               </div>
             </Link>
 
-            {/* Left Nav routes (Desktop Only) */}
             <nav className="hidden md:flex items-center gap-6">
               {leftRoutes.map((route, idx) => (
                 <Link
@@ -92,7 +86,6 @@ export const Navbar = () => {
             </nav>
           </div>
 
-          {/* Right Side: Contact, Auth status & CTA */}
           <div className="hidden md:flex items-center gap-6">
             <Link
               href="/#contact"
@@ -136,7 +129,6 @@ export const Navbar = () => {
             )}
           </div>
 
-          {/* Hamburger Mobile Menu Toggle Button */}
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             className="md:hidden p-2 text-zinc-400 hover:text-white transition-colors focus:outline-none"
@@ -158,7 +150,6 @@ export const Navbar = () => {
         </div>
       </div>
 
-      {/* Mobile Drawer Navigation Menu */}
       {mobileMenuOpen && (
         <div className="md:hidden w-full bg-[#0a0a0c] border-b border-zinc-900 py-6 px-6 flex flex-col space-y-4">
           {leftRoutes.map((route, idx) => (

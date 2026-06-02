@@ -10,7 +10,6 @@ export const Pricing = () => {
   const proPrice = billingPeriod === 'monthly' ? 19 : 15
   const billingText = billingPeriod === 'monthly' ? '/ month' : '/ month, billed yearly'
 
-  // GSAP 3D Hover Tilt Animation for cards
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     const card = e.currentTarget
     const rect = card.getBoundingClientRect()
@@ -39,7 +38,6 @@ export const Pricing = () => {
     })
   }
 
-  // Floating technology badges data
   const techIcons = [
     { name: 'React', x: '10%', y: '15%', delay: 0 },
     { name: 'Node.js', x: '82%', y: '12%', delay: 0.5 },
@@ -53,7 +51,6 @@ export const Pricing = () => {
     { name: 'AWS', x: '92%', y: '28%', delay: 0.9 }
   ]
 
-  // Animate the tech icons float on load
   useEffect(() => {
     if (badgesRef.current) {
       const items = badgesRef.current.querySelectorAll('.floating-badge')
@@ -71,7 +68,6 @@ export const Pricing = () => {
     }
   }, [])
 
-  // GSAP 3D Hover Tilt for tech badges
   const handleBadgeMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     const badge = e.currentTarget
     const rect = badge.getBoundingClientRect()
@@ -106,7 +102,6 @@ export const Pricing = () => {
     <section id="pricing" className="w-full bg-black py-20 md:py-28 overflow-hidden border-t border-zinc-900/80">
       <div className="mx-auto max-w-7xl px-4 md:px-8">
         
-        {/* Pricing Header */}
         <div className="text-center max-w-3xl mx-auto mb-16">
           <h3 className="text-3xl font-extrabold text-white sm:text-4xl tracking-tight">
             Start Free. Scale When Ready.
@@ -115,7 +110,6 @@ export const Pricing = () => {
             Authorize up to 5 repositories for free. Upgrade to Pro for unlimited syncs, priority pipelines, and AI-powered log summaries.
           </p>
 
-          {/* Toggle Switcher */}
           <div className="mt-8 inline-flex items-center gap-2 rounded-full border border-zinc-900 bg-zinc-950/40 p-1">
             <button
               onClick={() => setBillingPeriod('monthly')}
@@ -143,10 +137,8 @@ export const Pricing = () => {
           </div>
         </div>
 
-        {/* Pricing Cards Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto mb-28">
           
-          {/* Free Plan */}
           <div
             onMouseMove={handleMouseMove}
             onMouseLeave={handleMouseLeave}
@@ -212,13 +204,11 @@ export const Pricing = () => {
             </div>
           </div>
 
-          {/* Pro Plan */}
           <div
             onMouseMove={handleMouseMove}
             onMouseLeave={handleMouseLeave}
             className="rounded-xl border border-zinc-800 bg-zinc-950/40 p-8 flex flex-col justify-between transition-colors duration-300 shadow-lg group relative overflow-hidden"
           >
-            {/* Top accent badge */}
             <div className="absolute top-0 right-0 left-0 h-0.5 bg-gradient-to-r from-zinc-700 via-zinc-400 to-zinc-700"></div>
             
             <div>
@@ -289,10 +279,8 @@ export const Pricing = () => {
 
         </div>
 
-        {/* Scattered technology badges & Lavender CTA Card Container */}
         <div ref={badgesRef} className="relative w-full max-w-4xl mx-auto py-16 px-4 flex flex-col items-center justify-center min-h-[400px]">
           
-          {/* Scattered Badges (Only visible on MD & UP to prevent overlay issues on Mobile) */}
           <div className="absolute inset-0 hidden md:block pointer-events-none">
             {techIcons.map((icon, idx) => (
               <div
@@ -316,9 +304,7 @@ export const Pricing = () => {
             ))}
           </div>
 
-          {/* Central Lavender CTA block */}
           <div className="relative z-10 w-full max-w-2xl text-center flex flex-col items-center justify-center space-y-6 bg-zinc-950/20 border border-zinc-900/60 rounded-2xl p-10 md:p-14 backdrop-blur-sm">
-            {/* Background ambient glow inside CTA */}
             <div className="absolute top-[10%] left-[20%] w-[35%] h-[35%] rounded-full bg-purple-500/5 blur-3xl pointer-events-none"></div>
             <div className="absolute bottom-[10%] right-[20%] w-[35%] h-[35%] rounded-full bg-teal-500/5 blur-3xl pointer-events-none"></div>
 

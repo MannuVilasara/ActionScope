@@ -7,7 +7,6 @@ import Link from 'next/link'
 export const Hero = () => {
   const containerRef = useRef<HTMLDivElement>(null)
 
-  // GSAP Entrance animations
   useEffect(() => {
     const ctx = gsap.context(() => {
       gsap.fromTo(
@@ -25,7 +24,6 @@ export const Hero = () => {
     return () => ctx.revert()
   }, [])
 
-  // Sparkline chart paths
   const chartsData = {
     cpu1: 'M0 25 Q15 5 30 20 T60 10 T90 22 L100 15',
     mem1: 'M0 10 Q20 28 40 12 T80 20 L100 8',
@@ -39,8 +37,7 @@ export const Hero = () => {
     <section ref={containerRef} className="relative w-full overflow-hidden bg-black py-16 md:py-24 border-b border-zinc-900/60 bg-grid-pattern">
       <div className="relative mx-auto max-w-7xl px-4 md:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 xl:gap-16 items-center">
-
-          {/* Left Column: Typography & Render-Style CTAs */}
+          
           <div className="lg:col-span-5 flex flex-col space-y-6 text-left relative z-20">
             <h1 className="gsap-hero-reveal text-4xl font-extrabold tracking-tight text-white sm:text-5xl md:text-[56px] leading-[1.1] font-sans">
               Your fastest path to
@@ -77,14 +74,12 @@ export const Hero = () => {
 
           <div className="lg:col-span-7 w-full flex items-center justify-center relative min-h-[380px]">
             <div className="gsap-dashboard-reveal w-full max-w-xl relative">
-
-              {/* Git Push Floating Pill */}
+              
               <div className="absolute top-[-30px] left-[40px] z-30 hidden sm:flex items-center gap-1.5 bg-zinc-200 text-black font-mono text-[10px] font-bold px-3 py-1.5 rounded-sm border border-zinc-350 shadow-xl shadow-black/40">
                 <span className="opacity-60">$</span>
                 <span>git push</span>
               </div>
 
-              {/* Connecting Laser Beam SVG */}
               <svg className="absolute top-[5px] left-[78px] w-[50px] h-[60px] pointer-events-none z-20 hidden sm:block" viewBox="0 0 50 60" fill="none">
                 <path
                   d="M10 0 v35 Q10 50 25 50 h25"
@@ -95,17 +90,13 @@ export const Hero = () => {
                 />
               </svg>
 
-              {/* Main Dashboard Panel */}
               <div className="w-full bg-[#0c0c0e]/95 border border-zinc-900 rounded-lg p-6 shadow-2xl shadow-black/90 text-left relative z-10">
-                {/* Header Title */}
                 <div className="font-mono text-[9px] text-zinc-550 uppercase tracking-widest mb-4">
                   PRODUCTION
                 </div>
 
-                {/* Services Grid */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-
-                  {/* Card 1: app-backend */}
+                  
                   <div className="border border-zinc-900 bg-zinc-950/50 rounded-md p-4 flex flex-col justify-between space-y-4 hover:border-zinc-800 transition-colors duration-200">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
@@ -150,7 +141,6 @@ export const Hero = () => {
                     </div>
                   </div>
 
-                  {/* Card 2: app-database */}
                   <div className="border border-zinc-900 bg-zinc-950/50 rounded-md p-4 flex flex-col justify-between space-y-4 hover:border-zinc-800 transition-colors duration-200">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
@@ -192,7 +182,6 @@ export const Hero = () => {
                     </div>
                   </div>
 
-                  {/* Card 3: app-frontend */}
                   <div className="border border-zinc-900 bg-zinc-950/50 rounded-md p-4 flex flex-col justify-between space-y-4 hover:border-zinc-800 transition-colors duration-200">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
@@ -223,7 +212,6 @@ export const Hero = () => {
                     </div>
                   </div>
 
-                  {/* Card 4: app-worker */}
                   <div className="border border-zinc-900 bg-zinc-950/50 rounded-md p-4 flex flex-col justify-between space-y-4 hover:border-zinc-800 transition-colors duration-200">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
@@ -262,14 +250,12 @@ export const Hero = () => {
 
         </div>
 
-        {/* Brand Engineering Logo Cloud */}
         <div className="mt-20 border-t border-zinc-900 pt-10">
           <p className="text-center font-mono text-[9px] uppercase tracking-widest text-zinc-500 mb-8">
             Trusted by high-performance engineering teams
           </p>
 
           <div className="flex flex-wrap items-center justify-center gap-12 md:gap-16 lg:gap-20 opacity-45 select-none pointer-events-none">
-            {/* VORTEX */}
             <div className="flex items-center gap-2 font-sans font-black text-sm tracking-widest text-zinc-400">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
                 <circle cx="12" cy="12" r="10" />
@@ -278,7 +264,6 @@ export const Hero = () => {
               <span>VORTEX</span>
             </div>
 
-            {/* NEXUS */}
             <div className="flex items-center gap-2 font-sans font-black text-sm tracking-widest text-zinc-400">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
                 <circle cx="9" cy="12" r="6" />
@@ -287,7 +272,6 @@ export const Hero = () => {
               <span>NEXUS</span>
             </div>
 
-            {/* QUANTUM */}
             <div className="flex items-center gap-2 font-sans font-black text-sm tracking-widest text-zinc-400">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
                 <ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(45 12 12)" />
@@ -296,7 +280,6 @@ export const Hero = () => {
               <span>QUANTUM</span>
             </div>
 
-            {/* SYNAPSE */}
             <div className="flex items-center gap-2 font-sans font-black text-sm tracking-widest text-zinc-400">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
                 <circle cx="6" cy="6" r="3" />
@@ -308,7 +291,6 @@ export const Hero = () => {
               <span>SYNAPSE</span>
             </div>
 
-            {/* KUBER */}
             <div className="flex items-center gap-2 font-sans font-black text-sm tracking-widest text-zinc-400">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
                 <path d="M12 2L2 7l10 5 10-5-10-5z" />
