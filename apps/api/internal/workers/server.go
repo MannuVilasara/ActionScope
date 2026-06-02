@@ -1,6 +1,7 @@
 package workers
 
 import (
+	"api/internal/helper"
 	"api/internal/logger"
 	"api/internal/models"
 	"api/internal/repository"
@@ -9,7 +10,6 @@ import (
 
 	"github.com/hibiken/asynq"
 )
-
 
 func StartWorkerService(redisUrl string) {
 
@@ -21,13 +21,13 @@ func StartWorkerService(redisUrl string) {
 	srv := asynq.NewServer(
 		opt,
 		asynq.Config{},
-		)
+	)
 
 	mux := asynq.NewServeMux()
 
 	mux.HandleFunc(TypeWorkflowRun, HandleWorkflowRunTask)
 	mux.HandleFunc(TypeWorkflowJob, HandleWorkflowJobTask)
-	
+
 	if err := srv.Run(mux); err != nil {
 		logger.Fatal("Failed to start worker server %v", err)
 	}
@@ -58,6 +58,7 @@ func HandleWorkflowRunTask(ctx context.Context, t *asynq.Task) error {
 
 	run := &models.WorkflowRun{
 		RepositoryID: repo.ID,
+		UserId:       repo.UserID,
 		GithubRunID:  payload.WorkflowRun.ID,
 		Name:         payload.WorkflowRun.Name,
 		Status:       payload.WorkflowRun.Status,
@@ -73,6 +74,14 @@ func HandleWorkflowRunTask(ctx context.Context, t *asynq.Task) error {
 	if err := repository.UpsertWorkflowRun(ctx, run); err != nil {
 		logger.Error("Failed to upsert workflow run: %v", err)
 		return err
+	}
+
+	eventPayload, err := json.Marshal(map[string]interface{}{
+		"type": "run",
+		"data": run,
+	})
+	if err == nil {
+		helper.GlobalPubSub.Publish(run.ID, eventPayload)
 	}
 
 	logger.Info("Successfully saved workflow_run %d for repo %s", run.GithubRunID, repo.Name)
@@ -118,6 +127,14 @@ func HandleWorkflowJobTask(ctx context.Context, t *asynq.Task) error {
 	if err := repository.UpsertWorkflowJob(ctx, job); err != nil {
 		logger.Error("Failed to upsert workflow job: %v", err)
 		return err
+	}
+
+	eventPayload, err := json.Marshal(map[string]interface{}{
+		"type": "job",
+		"data": job,
+	})
+	if err == nil {
+		helper.GlobalPubSub.Publish(parentRun.ID, eventPayload)
 	}
 
 	logger.Info("Successfully saved workflow_job %d for run %s", job.GithubJobID, parentRun.Name)

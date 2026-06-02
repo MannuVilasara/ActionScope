@@ -17,61 +17,98 @@ export interface SimulatedRun {
   streaming: boolean
 }
 
-const JOB_ADVANCE_MS = 3200
-const LOG_TICK_MS = 850
-
-function clone(jobs: Job[]): Job[] {
-  return jobs.map((j) => ({ ...j, steps: j.steps.map((s) => ({ ...s })) }))
-}
-
-function depsSatisfied(job: Job, jobs: Job[]) {
-  return job.dependsOn.every((d) => jobs.find((j) => j.id === d)?.status === 'success')
-}
-
 export function useSimulatedRun(run: WorkflowRun): SimulatedRun {
-  const isLive = run.status === 'running'
-  const [jobs, setJobs] = useState<Job[]>(() => clone(run.jobs))
+  const [jobs, setJobs] = useState<Job[]>(() => run.jobs)
   const [status, setStatus] = useState<RunStatus>(run.status)
   const [logCount, setLogCount] = useState<number>(() =>
-    run.status === 'queued' ? 0 : isLive ? 14 : baseLogLines.length,
+    run.status === 'queued' ? 0 : run.status === 'running' ? 14 : baseLogLines.length
   )
+  const [streaming, setStreaming] = useState(run.status === 'running')
 
   useEffect(() => {
-    if (!isLive) return
-    const id = setInterval(() => {
-      setJobs((prev) => {
-        const next = clone(prev)
-        const running = next.find((j) => j.status === 'running')
-        if (running) {
-          running.status = 'success'
-          running.durationSec = Math.round(running.steps.reduce((a, s) => a + (s.durationSec || 18), 0))
-          running.steps = running.steps.map((s) => ({ ...s, status: 'success' as const }))
-        }
-        const startable = next.find((j) => j.status === 'queued' && depsSatisfied(j, next))
-        if (startable) {
-          startable.status = 'running'
-          if (startable.steps[0]) startable.steps[0].status = 'running'
-        }
-        const allDone = next.every((j) => j.status === 'success' || j.status === 'cancelled')
-        if (allDone) setStatus('success')
-        return next
+    const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:8080'
+    
+    fetch(`${baseUrl}/api/v1/runs/${run.id}`, { credentials: 'include' })
+      .then((res) => {
+        if (res.ok) return res.json()
+        throw new Error('Failed to fetch initial run details')
       })
-    }, JOB_ADVANCE_MS)
-    return () => clearInterval(id)
-  }, [isLive])
+      .then((data) => {
+        if (data.run) {
+          setStatus(data.run.status)
+          setStreaming(data.run.status === 'running')
+        }
+        if (data.jobs && data.jobs.length > 0) {
+          const formattedJobs: Job[] = data.jobs.map((job: any) => ({
+            id: job.id,
+            name: job.name,
+            status: job.status as RunStatus,
+            durationSec: job.duration_ms ? Math.round(job.duration_ms / 1000) : 0,
+            dependsOn: job.depends_on || [],
+            steps: job.steps ? JSON.parse(job.steps) : []
+          }))
+          setJobs(formattedJobs)
+        }
+      })
+      .catch((err) => console.error('Initial state load failed:', err))
+  }, [run.id])
 
   useEffect(() => {
-    if (!isLive) return
+    const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:8080'
+    const eventSource = new EventSource(`${baseUrl}/api/v1/runs/${run.id}/stream`, {
+      withCredentials: true
+    })
+
+    eventSource.onmessage = (event) => {
+      try {
+        const payload = JSON.parse(event.data)
+        if (payload.type === 'run') {
+          const runUpdate = payload.data
+          setStatus(runUpdate.status as RunStatus)
+          setStreaming(runUpdate.status === 'running')
+        } else if (payload.type === 'job') {
+          const jobUpdate = payload.data
+          setJobs((currentJobs) => {
+            return currentJobs.map((j) => {
+              if (j.id === jobUpdate.id || j.name === jobUpdate.name) {
+                return {
+                  ...j,
+                  status: jobUpdate.status as RunStatus,
+                  durationSec: jobUpdate.duration_ms ? Math.round(jobUpdate.duration_ms / 1000) : j.durationSec,
+                  steps: jobUpdate.steps ? JSON.parse(jobUpdate.steps) : j.steps
+                }
+              }
+              return j
+            })
+          })
+        }
+      } catch (err) {
+        console.error('Failed to parse SSE event:', err)
+      }
+    }
+
+    eventSource.onerror = (err) => {
+      console.warn('SSE stream disconnected. EventSource is retrying...', err)
+    }
+
+    return () => {
+      eventSource.close()
+    }
+  }, [run.id])
+
+  useEffect(() => {
+    if (!streaming) return
     const id = setInterval(() => {
       setLogCount((c) => Math.min(c + 1, baseLogLines.length))
-    }, LOG_TICK_MS)
+    }, 850)
     return () => clearInterval(id)
-  }, [isLive])
+  }, [streaming])
 
   const lastStatusRef = useRef(status)
   useEffect(() => {
     if (status === 'success' && lastStatusRef.current !== 'success') {
       setLogCount(baseLogLines.length)
+      setStreaming(false)
     }
     lastStatusRef.current = status
   }, [status])
@@ -82,5 +119,5 @@ export function useSimulatedRun(run: WorkflowRun): SimulatedRun {
     text: l.text,
   }))
 
-  return { status, jobs, logs, streaming: isLive && status === 'running' }
+  return { status, jobs, logs, streaming }
 }

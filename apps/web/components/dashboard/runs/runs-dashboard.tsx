@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useMemo, useState, useEffect } from 'react'
 import type { WorkflowRun, RunStatus } from '@/lib/runs-data'
 import { RunRow } from './run-row'
 import { repositories } from '@/lib/runs-data'
@@ -23,9 +23,44 @@ export function RunsDashboard({
 }) {
   const [status, setStatus] = useState<RunStatus | 'all'>('all')
   const [repo, setRepo] = useState<string>(initialRepo)
+  const [activeRuns, setActiveRuns] = useState<WorkflowRun[]>(runs)
+
+  useEffect(() => {
+    const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:8080'
+    fetch(`${baseUrl}/api/v1/runs`, { credentials: 'include' })
+      .then((res) => {
+        if (res.ok) return res.json()
+        throw new Error('Failed to fetch runs')
+      })
+      .then((data) => {
+        if (data && data.length > 0) {
+          const formatted: WorkflowRun[] = data.map((run: any) => ({
+            id: run.id,
+            runNumber: run.github_run_id,
+            repoId: run.repository_id,
+            repoName: run.name,
+            workflowName: run.name,
+            branch: run.branch,
+            event: run.event,
+            status: run.status as RunStatus,
+            commit: {
+              sha: run.github_run_id.toString().slice(0, 7),
+              message: run.name,
+              author: run.actor,
+              authorInitials: run.actor ? run.actor.slice(0, 2).toUpperCase() : 'GH'
+            },
+            startedAt: run.started_at || new Date().toISOString(),
+            durationSec: run.duration_ms ? Math.round(run.duration_ms / 1000) : 0,
+            jobs: []
+          }))
+          setActiveRuns(formatted)
+        }
+      })
+      .catch((err) => console.warn('Live runs list fetch failed, using fallback:', err))
+  }, [])
 
   const counts = useMemo(() => {
-    const base = runs.filter((r) => repo === 'all' || r.repoId === repo)
+    const base = activeRuns.filter((r) => repo === 'all' || r.repoId === repo)
     return {
       all: base.length,
       running: base.filter((r) => r.status === 'running').length,
@@ -33,15 +68,15 @@ export function RunsDashboard({
       success: base.filter((r) => r.status === 'success').length,
       failed: base.filter((r) => r.status === 'failed').length,
     } as Record<string, number>
-  }, [runs, repo])
+  }, [activeRuns, repo])
 
   const filtered = useMemo(
     () =>
-      runs.filter(
+      activeRuns.filter(
         (r) =>
           (repo === 'all' || r.repoId === repo) && (status === 'all' || r.status === status),
       ),
-    [runs, repo, status],
+    [activeRuns, repo, status],
   )
 
   return (
