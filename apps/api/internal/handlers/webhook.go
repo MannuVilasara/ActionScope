@@ -61,7 +61,9 @@ func HandleGithubWebhook(cfg *config.Config) gin.HandlerFunc {
 			logger.Info("Installation webhook request")
 		case "installation_repositories":
 			logger.Info("Installation repositories webhook request")
-		case "pull_request", "push", "release":
+		case "repository":
+			logger.Info("Repository webhook request")
+		case "workflow_run", "workflow_job", "workflow_dispatch":
 			limitReached, err := hasLimitReached(c.Request.Context(), user)
 			if err != nil {
 				logger.Error("Failed to check limit: %v", err)
