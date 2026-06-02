@@ -13,6 +13,6 @@ func InitRedis(redisURL string) {
 	if err != nil {
 		logger.Fatal("Failed to parse Redis URI: %v", err)
 	}
-	
+
 	AsynqClient = asynq.NewClient(opt)
 }

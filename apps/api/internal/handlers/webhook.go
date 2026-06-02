@@ -2,9 +2,12 @@ package handlers
 
 import (
 	"api/internal/config"
+	"api/internal/db"
 	"api/internal/models"
 	"api/internal/repository"
+	"api/internal/workers"
 	"context"
+	"encoding/json"
 	"fmt"
 	"net/http"
 	"time"
@@ -43,11 +46,14 @@ func HandleGithubWebhook(cfg *config.Config) gin.HandlerFunc {
 		githubEvent := c.Request.Header.Get("X-GitHub-Event")
 
 		var payload githubWebhookPayload
-		if err := c.ShouldBindJSON(&payload); err != nil {
-			logger.Error("Failed to parse webhook payload: %v", err)
-			c.JSON(http.StatusBadRequest, gin.H{"error": "Failed to parse webhook payload"})
-			return
+		rawBody, err := c.GetRawData()
+		if err != nil {
+			logger.Error("Failed to get rawdata")
+			c.JSON(http.StatusInternalServerError, gin.H{
+				"error": "failed to parse the body",
+			})
 		}
+		json.Unmarshal(rawBody, &payload)
 
 		user, err := repository.GetUserByInstallationID(c.Request.Context(), &payload.Installation.ID)
 		if err != nil {
@@ -57,12 +63,16 @@ func HandleGithubWebhook(cfg *config.Config) gin.HandlerFunc {
 		}
 
 		switch githubEvent {
+
 		case "installation":
 			logger.Info("Installation webhook request")
+
 		case "installation_repositories":
 			logger.Info("Installation repositories webhook request")
+
 		case "repository":
 			logger.Info("Repository webhook request")
+
 		case "workflow_run", "workflow_job", "workflow_dispatch":
 			limitReached, err := hasLimitReached(c.Request.Context(), user)
 			if err != nil {
@@ -74,7 +84,21 @@ func HandleGithubWebhook(cfg *config.Config) gin.HandlerFunc {
 				c.JSON(http.StatusPaymentRequired, gin.H{"error": "Workflow limit exceeded"})
 				return
 			}
-			logger.Info("%s webhook request for user %s", githubEvent, user.ID)
+
+			switch githubEvent {
+			case "workflow_run":
+				task, _ := workers.NewWorkflowRunTask(rawBody)
+				if _, err := db.AsynqClient.Enqueue(task); err != nil {
+					logger.Error("Failed to enqueue workflow_run: %v", err)
+				}
+
+			case "workflow_job":
+				task, _ := workers.NewWorkflowJobTask(rawBody)
+				if _, err := db.AsynqClient.Enqueue(task); err != nil {
+					logger.Error("Failed to enqueue workflow_job: %v", err)
+				}
+			}
+
 		default:
 			logger.Info("Unknown webhook request: %s", githubEvent)
 		}

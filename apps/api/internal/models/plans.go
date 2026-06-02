@@ -4,7 +4,7 @@ const UNLIMITED = -1
 const CUSTOM_PRICING = -1
 
 type PlanLimits struct {
-	MaxRepositories      int 
+	MaxRepositories      int
 	MaxWorkflowsPerMonth int
 	PriceMonthlyCents    int
 }

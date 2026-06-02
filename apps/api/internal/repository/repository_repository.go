@@ -49,7 +49,7 @@ func BulkUpsertRepositories(ctx context.Context, repos []*models.Repository) err
 	if len(repos) == 0 {
 		return nil
 	}
-	
+
 	now := time.Now()
 	batch := &pgx.Batch{}
 
