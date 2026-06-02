@@ -1,277 +1,307 @@
 'use client'
 
-import React from 'react'
+import React, { useEffect, useRef } from 'react'
+import gsap from 'gsap'
+import Link from 'next/link'
 
 export const Hero = () => {
+  const containerRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        '.gsap-hero-reveal',
+        { opacity: 0, y: 15 },
+        { opacity: 1, y: 0, duration: 0.8, stagger: 0.1, ease: 'power2.out' }
+      )
+      gsap.fromTo(
+        '.gsap-dashboard-reveal',
+        { opacity: 0, scale: 0.96, y: 20 },
+        { opacity: 1, scale: 1, y: 0, duration: 0.8, delay: 0.25, ease: 'power2.out' }
+      )
+    }, containerRef)
+
+    return () => ctx.revert()
+  }, [])
+
+  const chartsData = {
+    cpu1: 'M0 25 Q15 5 30 20 T60 10 T90 22 L100 15',
+    mem1: 'M0 10 Q20 28 40 12 T80 20 L100 8',
+    cpu2: 'M0 20 Q10 10 25 22 T55 8 T85 18 L100 12',
+    mem2: 'M0 15 Q15 25 35 10 T70 22 L100 18',
+    bw: 'M0 25 Q20 10 45 28 T80 12 L100 15',
+    reqs: 'M0 10 Q15 30 30 12 T70 25 L100 10'
+  }
+
   return (
-    <section className="relative w-full px-4 pt-16 pb-24 md:px-8 max-w-7xl mx-auto flex flex-col items-center text-center">
-      {/* Beta Tag */}
-      <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-zinc-800 bg-zinc-950 px-4 py-1.5 font-mono text-[10px] uppercase tracking-widest text-zinc-400">
-        <span className="h-1.5 w-1.5 rounded-full bg-white"></span>
-        Current Version: Beta
-      </div>
+    <section ref={containerRef} className="relative w-full overflow-hidden bg-black py-16 md:py-24 border-b border-zinc-900/60 bg-grid-pattern">
+      <div className="relative mx-auto max-w-7xl px-4 md:px-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 xl:gap-16 items-center">
+          
+          <div className="lg:col-span-5 flex flex-col space-y-6 text-left relative z-20">
+            <h1 className="gsap-hero-reveal text-4xl font-extrabold tracking-tight text-white sm:text-5xl md:text-[56px] leading-[1.1] font-sans">
+              Your fastest path to
+              <br />
+              production for{' '}
+              <span className="bg-gradient-to-r from-purple-400 via-indigo-300 to-emerald-300 bg-clip-text text-transparent">
+                CI pipelines
+              </span>
+            </h1>
 
-      {/* Main Headline */}
-      <h1 className="max-w-4xl text-4xl font-extrabold tracking-tight text-white sm:text-5xl md:text-6xl">
-        See Your GitHub Actions
-        <br />
-        <span className="text-zinc-400">in High Definition</span>
-      </h1>
+            <p className="gsap-hero-reveal max-w-lg text-sm md:text-base text-zinc-400 leading-relaxed font-sans">
+              Intuitive infrastructure to scale and monitor any CI run from your first build to your billionth.
+            </p>
 
-      {/* Supporting Copy */}
-      <p className="mt-6 max-w-2xl text-base text-zinc-400 md:text-lg leading-relaxed">
-        ActionScope connects to your repositories in seconds, transforming chaotic, raw logs and webhook events into interactive dependency graphs, real-time metrics, and instant failure summaries.
-      </p>
+            <div className="gsap-hero-reveal flex flex-col sm:flex-row items-stretch sm:items-center gap-4 pt-2">
+              <Link
+                href="/auth"
+                className="inline-flex items-center justify-center gap-2 rounded-sm bg-white px-7 py-3 text-xs font-bold text-black hover:bg-zinc-200 transition-all duration-200 shadow-sm shadow-white/5"
+              >
+                <span>Start for free</span>
+                <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="4">
+                  <polyline points="9 18 15 12 9 6" />
+                </svg>
+              </Link>
 
-      {/* CTA Button */}
-      <div className="mt-10 flex flex-col items-center gap-4">
-        <a
-          href="/api/v1/auth/github/login"
-          className="inline-flex items-center gap-3 rounded-full bg-white px-8 py-4 font-mono text-sm font-bold text-black hover:bg-zinc-200 transition-all duration-200 shadow-md shadow-white/5"
-        >
-          <span>Connect GitHub — Free Up to 5 Repositories</span>
-          <svg
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <line x1="5" y1="12" x2="19" y2="12" />
-            <polyline points="12 5 19 12 12 19" />
-          </svg>
-        </a>
-        <span className="font-mono text-[11px] tracking-wide text-zinc-600 uppercase">
-          No credit card required. Sync up to 5 repositories on the free tier.
-        </span>
-      </div>
-
-      {/* Mock Observability Dashboard */}
-      <div className="mt-16 w-full rounded-xl border border-zinc-800 bg-zinc-950/30 p-2 backdrop-blur-sm">
-        {/* Mock Window Shell */}
-        <div className="rounded-lg border border-zinc-900 bg-black overflow-hidden text-left">
-          {/* Header */}
-          <div className="flex items-center justify-between border-b border-zinc-900 bg-zinc-950 px-4 py-3">
-            {/* Window controls (gray dots) */}
-            <div className="flex items-center gap-2">
-              <span className="h-3 w-3 rounded-full bg-zinc-800"></span>
-              <span className="h-3 w-3 rounded-full bg-zinc-700"></span>
-              <span className="h-3 w-3 rounded-full bg-zinc-600"></span>
-            </div>
-            {/* Window search/URL tab */}
-            <div className="rounded border border-zinc-900 bg-black px-8 py-1 text-center font-mono text-xs text-zinc-500">
-              actionscope.dev/dashboard
-            </div>
-            {/* Live Indicator (monochrome text bracket) */}
-            <div className="font-mono text-xs text-zinc-400 flex items-center gap-2">
-              <span className="inline-block h-1.5 w-1.5 rounded-full bg-white animate-pulse"></span>
-              [LIVE_FEED]
+              <a
+                href="#contact"
+                className="inline-flex items-center justify-center gap-2 rounded-sm border border-zinc-800 bg-zinc-950/20 px-6 py-3 text-xs font-bold text-zinc-350 hover:border-zinc-650 hover:text-white transition-all duration-200 hover:bg-zinc-900/20 text-center"
+              >
+                <span>Get in touch</span>
+              </a>
             </div>
           </div>
 
-          {/* Window Body */}
-          <div className="p-4 md:p-6 space-y-6">
-            {/* Metrics Row */}
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-              <div className="rounded-lg border border-zinc-900 bg-zinc-950/50 p-4">
-                <div className="font-mono text-[10px] uppercase tracking-wider text-zinc-500">
-                  Success Rate
+          <div className="lg:col-span-7 w-full flex items-center justify-center relative min-h-[380px]">
+            <div className="gsap-dashboard-reveal w-full max-w-xl relative">
+              
+              <div className="absolute top-[-30px] left-[40px] z-30 hidden sm:flex items-center gap-1.5 bg-zinc-200 text-black font-mono text-[10px] font-bold px-3 py-1.5 rounded-sm border border-zinc-350 shadow-xl shadow-black/40">
+                <span className="opacity-60">$</span>
+                <span>git push</span>
+              </div>
+
+              <svg className="absolute top-[5px] left-[78px] w-[50px] h-[60px] pointer-events-none z-20 hidden sm:block" viewBox="0 0 50 60" fill="none">
+                <path
+                  d="M10 0 v35 Q10 50 25 50 h25"
+                  stroke="#a855f7"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  className="opacity-75"
+                />
+              </svg>
+
+              <div className="w-full bg-[#0c0c0e]/95 border border-zinc-900 rounded-lg p-6 shadow-2xl shadow-black/90 text-left relative z-10">
+                <div className="font-mono text-[9px] text-zinc-550 uppercase tracking-widest mb-4">
+                  PRODUCTION
                 </div>
-                <div className="mt-2 flex items-baseline justify-between">
-                  <span className="font-mono text-xl font-bold text-white md:text-2xl">
-                    94.2%
-                  </span>
-                  <span className="font-mono text-[10px] text-zinc-400">[AVG]</span>
-                </div>
-                <div className="mt-3 h-1 w-full bg-zinc-900">
-                  <div className="h-full w-[94.2%] bg-white"></div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  
+                  <div className="border border-zinc-900 bg-zinc-950/50 rounded-md p-4 flex flex-col justify-between space-y-4 hover:border-zinc-800 transition-colors duration-200">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <span className="h-1.5 w-1.5 rounded-full bg-purple-400"></span>
+                        <span className="font-sans text-[11px] font-bold text-zinc-255">app-backend</span>
+                      </div>
+                      <span className="flex items-center gap-1.5 font-sans text-[9px] text-zinc-400 font-medium">
+                        <span className="relative flex h-1.5 w-1.5">
+                          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-purple-400 opacity-75"></span>
+                          <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-purple-500"></span>
+                        </span>
+                        Deploying
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="flex flex-col space-y-1">
+                        <span className="font-mono text-[8px] uppercase tracking-wider text-zinc-550">MEMORY</span>
+                        <svg className="w-full h-6" viewBox="0 0 100 30" fill="none">
+                          <path d={chartsData.mem1} stroke="#a855f7" strokeWidth="1.5" strokeLinecap="round" />
+                        </svg>
+                      </div>
+                      <div className="flex flex-col space-y-1">
+                        <span className="font-mono text-[8px] uppercase tracking-wider text-zinc-550">CPU</span>
+                        <svg className="w-full h-6" viewBox="0 0 100 30" fill="none">
+                          <path d={chartsData.cpu1} stroke="#a855f7" strokeWidth="1.5" strokeLinecap="round" />
+                        </svg>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-4 pt-1 border-t border-zinc-900/60">
+                      <div className="flex flex-col">
+                        <span className="font-mono text-[7px] text-zinc-550 uppercase">INSTANCES</span>
+                        <span className="font-sans text-[10px] text-zinc-400 font-bold mt-0.5">2 / 2</span>
+                      </div>
+                      <div className="flex flex-col">
+                        <span className="font-mono text-[7px] text-zinc-550 uppercase">REQUESTS</span>
+                        <svg className="w-full h-4 mt-0.5" viewBox="0 0 100 30" fill="none">
+                          <path d={chartsData.reqs} stroke="#818cf8" strokeWidth="1.5" strokeLinecap="round" />
+                        </svg>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="border border-zinc-900 bg-zinc-950/50 rounded-md p-4 flex flex-col justify-between space-y-4 hover:border-zinc-800 transition-colors duration-200">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <span className="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+                        <span className="font-sans text-[11px] font-bold text-zinc-255">app-database</span>
+                      </div>
+                      <span className="flex items-center gap-1 font-sans text-[9px] text-emerald-450 font-medium">
+                        <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="4" className="inline shrink-0">
+                          <polyline points="20 6 9 17 4 12" />
+                        </svg>
+                        Available
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="flex flex-col space-y-1">
+                        <span className="font-mono text-[8px] uppercase tracking-wider text-zinc-550">MEMORY</span>
+                        <svg className="w-full h-6" viewBox="0 0 100 30" fill="none">
+                          <path d={chartsData.mem2} stroke="#a855f7" strokeWidth="1.5" strokeLinecap="round" />
+                        </svg>
+                      </div>
+                      <div className="flex flex-col space-y-1">
+                        <span className="font-mono text-[8px] uppercase tracking-wider text-zinc-550">CPU</span>
+                        <svg className="w-full h-6" viewBox="0 0 100 30" fill="none">
+                          <path d={chartsData.cpu2} stroke="#a855f7" strokeWidth="1.5" strokeLinecap="round" />
+                        </svg>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-4 pt-1 border-t border-zinc-900/60">
+                      <div className="flex flex-col">
+                        <span className="font-mono text-[7px] text-zinc-550 uppercase">STORAGE</span>
+                        <span className="font-sans text-[10px] text-zinc-400 font-bold mt-0.5">14.8 GB</span>
+                      </div>
+                      <div className="flex flex-col">
+                        <span className="font-mono text-[7px] text-zinc-550 uppercase">CONNECTIONS</span>
+                        <span className="font-sans text-[10px] text-zinc-400 font-bold mt-0.5">82 / 100</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="border border-zinc-900 bg-zinc-950/50 rounded-md p-4 flex flex-col justify-between space-y-4 hover:border-zinc-800 transition-colors duration-200">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <span className="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+                        <span className="font-sans text-[11px] font-bold text-zinc-255">app-frontend</span>
+                      </div>
+                      <span className="flex items-center gap-1 font-sans text-[9px] text-emerald-450 font-medium">
+                        <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="4" className="inline shrink-0">
+                          <polyline points="20 6 9 17 4 12" />
+                        </svg>
+                        Available
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="flex flex-col space-y-1">
+                        <span className="font-mono text-[8px] uppercase tracking-wider text-zinc-550">BANDWIDTH</span>
+                        <svg className="w-full h-6" viewBox="0 0 100 30" fill="none">
+                          <path d={chartsData.bw} stroke="#818cf8" strokeWidth="1.5" strokeLinecap="round" />
+                        </svg>
+                      </div>
+                      <div className="flex flex-col space-y-1">
+                        <span className="font-mono text-[8px] uppercase tracking-wider text-zinc-550">CPU</span>
+                        <svg className="w-full h-6" viewBox="0 0 100 30" fill="none">
+                          <path d={chartsData.cpu1} stroke="#a855f7" strokeWidth="1.5" strokeLinecap="round" />
+                        </svg>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="border border-zinc-900 bg-zinc-950/50 rounded-md p-4 flex flex-col justify-between space-y-4 hover:border-zinc-800 transition-colors duration-200">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <span className="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+                        <span className="font-sans text-[11px] font-bold text-zinc-255">app-worker</span>
+                      </div>
+                      <span className="flex items-center gap-1 font-sans text-[9px] text-emerald-450 font-medium">
+                        <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="4" className="inline shrink-0">
+                          <polyline points="20 6 9 17 4 12" />
+                        </svg>
+                        Available
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="flex flex-col space-y-1">
+                        <span className="font-mono text-[8px] uppercase tracking-wider text-zinc-550">MEMORY</span>
+                        <svg className="w-full h-6" viewBox="0 0 100 30" fill="none">
+                          <path d={chartsData.mem1} stroke="#a855f7" strokeWidth="1.5" strokeLinecap="round" />
+                        </svg>
+                      </div>
+                      <div className="flex flex-col space-y-1">
+                        <span className="font-mono text-[8px] uppercase tracking-wider text-zinc-550">CPU</span>
+                        <svg className="w-full h-6" viewBox="0 0 100 30" fill="none">
+                          <path d={chartsData.cpu2} stroke="#a855f7" strokeWidth="1.5" strokeLinecap="round" />
+                        </svg>
+                      </div>
+                    </div>
+                  </div>
+
                 </div>
               </div>
 
-              <div className="rounded-lg border border-zinc-900 bg-zinc-950/50 p-4">
-                <div className="font-mono text-[10px] uppercase tracking-wider text-zinc-500">
-                  Avg. Build Duration
-                </div>
-                <div className="mt-2 flex items-baseline justify-between">
-                  <span className="font-mono text-xl font-bold text-white md:text-2xl">
-                    3m 42s
-                  </span>
-                  <span className="font-mono text-[10px] text-zinc-500">/run</span>
-                </div>
-                <div className="mt-3 h-1 w-full bg-zinc-900">
-                  <div className="h-full w-[60%] bg-zinc-600"></div>
-                </div>
-              </div>
+            </div>
+          </div>
 
-              <div className="rounded-lg border border-zinc-900 bg-zinc-950/50 p-4">
-                <div className="font-mono text-[10px] uppercase tracking-wider text-zinc-500">
-                  Active Runs
-                </div>
-                <div className="mt-2 flex items-baseline justify-between">
-                  <span className="font-mono text-xl font-bold text-white md:text-2xl">
-                    7
-                  </span>
-                  <span className="font-mono text-[10px] text-zinc-400">[QUEUED: 2]</span>
-                </div>
-                <div className="mt-3 h-1 w-full bg-zinc-900">
-                  <div className="h-full w-[45%] bg-white"></div>
-                </div>
-              </div>
+        </div>
 
-              <div className="rounded-lg border border-zinc-900 bg-zinc-950/50 p-4">
-                <div className="font-mono text-[10px] uppercase tracking-wider text-zinc-500">
-                  Connected Repos
-                </div>
-                <div className="mt-2 flex items-baseline justify-between">
-                  <span className="font-mono text-xl font-bold text-white md:text-2xl">
-                    5 <span className="text-zinc-600">/ 5</span>
-                  </span>
-                  <span className="font-mono text-[10px] text-zinc-500">[MAX]</span>
-                </div>
-                <div className="mt-3 h-1 w-full bg-zinc-900">
-                  <div className="h-full w-full bg-white"></div>
-                </div>
-              </div>
+        <div className="mt-20 border-t border-zinc-900 pt-10">
+          <p className="text-center font-mono text-[9px] uppercase tracking-widest text-zinc-500 mb-8">
+            Trusted by high-performance engineering teams
+          </p>
+
+          <div className="flex flex-wrap items-center justify-center gap-12 md:gap-16 lg:gap-20 opacity-45 select-none pointer-events-none">
+            <div className="flex items-center gap-2 font-sans font-black text-sm tracking-widest text-zinc-400">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                <circle cx="12" cy="12" r="10" />
+                <path d="M12 2a10 10 0 0 1 10 10" />
+              </svg>
+              <span>VORTEX</span>
             </div>
 
-            {/* Split Panel (Graph + Progress Log) */}
-            <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-              {/* Left Panel: Workflow Graph (span-5) */}
-              <div className="lg:col-span-5 rounded-lg border border-zinc-900 bg-zinc-950/50 p-4 flex flex-col justify-between">
-                <div className="flex items-center justify-between border-b border-zinc-900 pb-3 mb-4">
-                  <span className="font-mono text-xs uppercase tracking-wider text-zinc-400">
-                    Workflow Graph // build-deploy.yml
-                  </span>
-                  <span className="font-mono text-[10px] text-zinc-500">
-                    DAG_VIEW
-                  </span>
-                </div>
+            <div className="flex items-center gap-2 font-sans font-black text-sm tracking-widest text-zinc-400">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                <circle cx="9" cy="12" r="6" />
+                <circle cx="15" cy="12" r="6" />
+              </svg>
+              <span>NEXUS</span>
+            </div>
 
-                {/* Simulated Graph */}
-                <div className="relative flex flex-col items-center justify-center py-6 gap-6 font-mono text-[11px]">
-                  {/* Step 1: Checkout */}
-                  <div className="flex items-center gap-2 rounded border border-zinc-800 bg-zinc-900 px-3 py-1.5 text-zinc-300">
-                    <span>1. checkout</span>
-                    <span className="text-zinc-500">[DONE]</span>
-                  </div>
+            <div className="flex items-center gap-2 font-sans font-black text-sm tracking-widest text-zinc-400">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                <ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(45 12 12)" />
+                <ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-45 12 12)" />
+              </svg>
+              <span>QUANTUM</span>
+            </div>
 
-                  {/* SVG Connector 1 */}
-                  <svg width="2" height="16" className="text-zinc-800">
-                    <line x1="0" y1="0" x2="0" y2="16" stroke="currentColor" strokeWidth="2" />
-                  </svg>
+            <div className="flex items-center gap-2 font-sans font-black text-sm tracking-widest text-zinc-400">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                <circle cx="6" cy="6" r="3" />
+                <circle cx="18" cy="6" r="3" />
+                <circle cx="12" cy="18" r="3" />
+                <line x1="6" y1="6" x2="12" y2="18" />
+                <line x1="18" y1="6" x2="12" y2="18" />
+              </svg>
+              <span>SYNAPSE</span>
+            </div>
 
-                  {/* Parallel Container */}
-                  <div className="flex items-center gap-4 w-full justify-center">
-                    <div className="flex flex-col items-center gap-3">
-                      <div className="flex items-center gap-2 rounded border border-zinc-800 bg-zinc-900 px-3 py-1.5 text-zinc-300">
-                        <span>2a. setup-node</span>
-                        <span className="text-zinc-500">[DONE]</span>
-                      </div>
-                      <svg width="2" height="16" className="text-zinc-800">
-                        <line x1="0" y1="0" x2="0" y2="16" stroke="currentColor" strokeWidth="2" />
-                      </svg>
-                      <div className="flex items-center gap-2 rounded border border-white bg-white px-3 py-1.5 text-black font-bold">
-                        <span>3a. lint-and-test</span>
-                        <span className="text-black/70">[RUNNING]</span>
-                      </div>
-                    </div>
-
-                    <div className="flex flex-col items-center gap-3">
-                      <div className="flex items-center gap-2 rounded border border-zinc-800 bg-zinc-900 px-3 py-1.5 text-zinc-300">
-                        <span>2b. cache-setup</span>
-                        <span className="text-zinc-500">[DONE]</span>
-                      </div>
-                      <svg width="2" height="16" className="text-zinc-800">
-                        <line x1="0" y1="0" x2="0" y2="16" stroke="currentColor" strokeWidth="2" />
-                      </svg>
-                      <div className="flex items-center gap-2 rounded border border-zinc-800 bg-zinc-900/20 px-3 py-1.5 text-zinc-600">
-                        <span>3b. docker-build</span>
-                        <span className="text-zinc-700">[QUEUED]</span>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* SVG Connector 2 */}
-                  <svg width="100" height="20" className="text-zinc-800">
-                    <path d="M10 0 v10 h80 v10" fill="none" stroke="currentColor" strokeWidth="2" />
-                  </svg>
-
-                  {/* Final Step */}
-                  <div className="flex items-center gap-2 rounded border border-zinc-900 bg-zinc-950/20 px-3 py-1.5 text-zinc-700">
-                    <span>4. deploy-to-prod</span>
-                    <span>[PENDING]</span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Right Panel: Live Logs Feed (span-7) */}
-              <div className="lg:col-span-7 rounded-lg border border-zinc-900 bg-zinc-950/50 p-4">
-                <div className="flex items-center justify-between border-b border-zinc-900 pb-3 mb-4">
-                  <span className="font-mono text-xs uppercase tracking-wider text-zinc-400">
-                    Live Progress Log
-                  </span>
-                  <span className="font-mono text-[10px] text-zinc-500">
-                    PID_28148
-                  </span>
-                </div>
-
-                {/* Steps List */}
-                <div className="space-y-3 font-mono text-xs">
-                  <div className="flex items-center justify-between rounded border border-zinc-900 bg-zinc-950 px-3 py-2 text-zinc-300">
-                    <div className="flex items-center gap-3">
-                      <span className="text-zinc-600">01</span>
-                      <span className="font-bold">git checkout // main</span>
-                    </div>
-                    <span className="text-zinc-500 font-semibold">[DONE]</span>
-                  </div>
-
-                  <div className="flex items-center justify-between rounded border border-zinc-900 bg-zinc-950 px-3 py-2 text-zinc-300">
-                    <div className="flex items-center gap-3">
-                      <span className="text-zinc-600">02</span>
-                      <span className="font-bold">cache load // node_modules</span>
-                    </div>
-                    <span className="text-zinc-500 font-semibold">[DONE]</span>
-                  </div>
-
-                  <div className="flex items-center justify-between rounded border border-zinc-900 bg-zinc-950 px-3 py-2 text-zinc-300">
-                    <div className="flex items-center gap-3">
-                      <span className="text-zinc-600">03</span>
-                      <span className="font-bold">pnpm run lint</span>
-                    </div>
-                    <span className="text-zinc-500 font-semibold">[DONE]</span>
-                  </div>
-
-                  <div className="flex flex-col gap-2 rounded border border-zinc-800 bg-zinc-900 px-3 py-3 text-white">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-3">
-                        <span className="text-zinc-500">04</span>
-                        <span className="font-bold">pnpm run test</span>
-                      </div>
-                      <span className="font-semibold animate-pulse">[RUNNING]</span>
-                    </div>
-                    <div className="w-full bg-zinc-800 h-1 mt-1 rounded overflow-hidden">
-                      <div className="bg-white h-full w-[70%] animate-pulse"></div>
-                    </div>
-                    <span className="text-[10px] text-zinc-500 mt-1">
-                      Executing 42 test suites... 18/42 passed.
-                    </span>
-                  </div>
-
-                  <div className="flex items-center justify-between rounded border border-zinc-950/40 bg-zinc-950/20 px-3 py-2 text-zinc-700">
-                    <div className="flex items-center gap-3">
-                      <span className="text-zinc-800">05</span>
-                      <span>upload build assets</span>
-                    </div>
-                    <span>[QUEUED]</span>
-                  </div>
-                </div>
-              </div>
+            <div className="flex items-center gap-2 font-sans font-black text-sm tracking-widest text-zinc-400">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                <path d="M12 2L2 7l10 5 10-5-10-5z" />
+                <path d="M2 17l10 5 10-5" />
+                <path d="M2 12l10 5 10-5" />
+              </svg>
+              <span>KUBER</span>
             </div>
           </div>
         </div>
+
       </div>
     </section>
   )
