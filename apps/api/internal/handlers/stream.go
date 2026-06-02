@@ -1,0 +1,64 @@
+package handlers
+
+import (
+	"api/internal/helper"
+	"io"
+
+	"github.com/gin-gonic/gin"
+)
+
+func StreamRunTelemetry() gin.HandlerFunc {
+	return func(c *gin.Context) {
+		runID := c.Param("id")
+
+		c.Header("Content-Type", "text/event-stream")
+		c.Header("Cache-Control", "no-cache")
+		c.Header("Connection", "keep-alive")
+		c.Header("Transfer-Encoding", "chunked")
+
+		ch := helper.GlobalPubSub.Subscribe(runID)
+
+		defer helper.GlobalPubSub.Unsubscribe(runID, ch)
+
+		c.Stream(func(w io.Writer) bool {
+			select {
+			case msg, ok := <-ch:
+				if !ok {
+					return false
+				}
+				c.SSEvent("message", string(msg))
+				return true
+
+			case <-c.Request.Context().Done():
+				return false
+			}
+		})
+	}
+}
+
+func StreamAllWorkflowRuns() gin.HandlerFunc {
+	return func(c *gin.Context) {
+		c.Header("Content-Type", "text/event-stream")
+		c.Header("Cache-Control", "no-cache")
+		c.Header("Connection", "keep-alive")
+		c.Header("Transfer-Encoding", "chunked")
+
+		ch := helper.GlobalPubSub.Subscribe("runs")
+
+		defer helper.GlobalPubSub.Unsubscribe("runs", ch)
+
+		c.Stream(func(w io.Writer) bool {
+			select {
+			case msg, ok := <-ch:
+				if !ok {
+					return false
+				}
+				c.SSEvent("message", string(msg))
+				return true
+
+			case <-c.Request.Context().Done():
+				return false
+			}
+		})
+	}
+}

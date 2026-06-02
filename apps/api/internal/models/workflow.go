@@ -7,6 +7,7 @@ import (
 
 type WorkflowRun struct {
 	ID           string     `json:"id" db:"id"`
+	UserId       string     `json:"user_id" db:"user_id"`
 	RepositoryID string     `json:"repository_id" db:"repository_id"`
 	GithubRunID  int64      `json:"github_run_id" db:"github_run_id"`
 	Name         string     `json:"name" db:"name"`
@@ -20,20 +21,21 @@ type WorkflowRun struct {
 	CompletedAt  *time.Time `json:"completed_at" db:"completed_at"`
 	CreatedAt    time.Time  `json:"created_at" db:"created_at"`
 	UpdatedAt    time.Time  `json:"updated_at" db:"updated_at"`
+	RepoName     string     `json:"repo_name" db:"repo_name"`
 }
 
 type WorkflowJob struct {
-	ID          string     `json:"id" db:"id"`
-	RunID       string     `json:"run_id" db:"run_id"`
-	GithubJobID int64      `json:"github_job_id" db:"github_job_id"`
-	Name        string     `json:"name" db:"name"`
-	Status      string     `json:"status" db:"status"`
-	Conclusion  *string    `json:"conclusion" db:"conclusion"`
-	RunnerName  *string    `json:"runner_name" db:"runner_name"`
-	DurationMs  *int       `json:"duration_ms" db:"duration_ms"`
-	StartedAt   *time.Time `json:"started_at" db:"started_at"`
-	CompletedAt *time.Time `json:"completed_at" db:"completed_at"`
-	CreatedAt   time.Time        `json:"created_at" db:"created_at"`
-	UpdatedAt   time.Time        `json:"updated_at" db:"updated_at"`
-	Steps       json.RawMessage  `json:"steps" db:"steps"`
+	ID          string          `json:"id" db:"id"`
+	RunID       string          `json:"run_id" db:"run_id"`
+	GithubJobID int64           `json:"github_job_id" db:"github_job_id"`
+	Name        string          `json:"name" db:"name"`
+	Status      string          `json:"status" db:"status"`
+	Conclusion  *string         `json:"conclusion" db:"conclusion"`
+	RunnerName  *string         `json:"runner_name" db:"runner_name"`
+	DurationMs  *int            `json:"duration_ms" db:"duration_ms"`
+	StartedAt   *time.Time      `json:"started_at" db:"started_at"`
+	CompletedAt *time.Time      `json:"completed_at" db:"completed_at"`
+	CreatedAt   time.Time       `json:"created_at" db:"created_at"`
+	UpdatedAt   time.Time       `json:"updated_at" db:"updated_at"`
+	Steps       json.RawMessage `json:"steps" db:"steps"`
 }

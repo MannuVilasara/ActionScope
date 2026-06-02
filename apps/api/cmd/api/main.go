@@ -59,6 +59,12 @@ func main() {
 
 		protected.GET("/repositories", handlers.ListRepositories())
 
+		protected.GET("/runs", handlers.ListWorkflowRuns())
+		protected.GET("/runs/stream", handlers.StreamAllWorkflowRuns())
+		protected.GET("/runs/:id", handlers.GetWorkflowRunDetail())
+
+		protected.GET("/runs/:id/stream", handlers.StreamRunTelemetry())
+
 		protected.GET("/test", middleware.RateLimiter(cfg.RateLimitGeneralRPM, cfg.RateLimitGeneralBurst), func(c *gin.Context) {
 			c.JSON(http.StatusOK, gin.H{
 				"message": "Protected route",

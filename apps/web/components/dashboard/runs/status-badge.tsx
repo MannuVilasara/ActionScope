@@ -18,8 +18,8 @@ export function StatusIcon({
   status: RunStatus
   className?: string
 }) {
-  const cfg = STATUS_CONFIG[status]
-  const Icon = ICONS[status]
+  const cfg = STATUS_CONFIG[status] || STATUS_CONFIG['queued']
+  const Icon = ICONS[status] || ICONS['queued']
   return (
     <Icon
       className={cn(cfg.text, status === 'running' && 'animate-spin', className)}
@@ -29,7 +29,7 @@ export function StatusIcon({
 }
 
 export function StatusDot({ status, className }: { status: RunStatus; className?: string }) {
-  const cfg = STATUS_CONFIG[status]
+  const cfg = STATUS_CONFIG[status] || STATUS_CONFIG['queued']
   return (
     <span className={cn('relative flex h-2.5 w-2.5', className)} aria-hidden="true">
       {cfg.pulse && (
@@ -43,7 +43,7 @@ export function StatusDot({ status, className }: { status: RunStatus; className?
 }
 
 export function StatusBadge({ status, className }: { status: RunStatus; className?: string }) {
-  const cfg = STATUS_CONFIG[status]
+  const cfg = STATUS_CONFIG[status] || STATUS_CONFIG['queued']
   return (
     <span
       className={cn(
