@@ -1,6 +1,9 @@
 package models
 
-import "time"
+import (
+	"encoding/json"
+	"time"
+)
 
 type WorkflowRun struct {
 	ID           string     `json:"id" db:"id"`
@@ -30,6 +33,7 @@ type WorkflowJob struct {
 	DurationMs  *int       `json:"duration_ms" db:"duration_ms"`
 	StartedAt   *time.Time `json:"started_at" db:"started_at"`
 	CompletedAt *time.Time `json:"completed_at" db:"completed_at"`
-	CreatedAt   time.Time  `json:"created_at" db:"created_at"`
-	UpdatedAt   time.Time  `json:"updated_at" db:"updated_at"`
+	CreatedAt   time.Time        `json:"created_at" db:"created_at"`
+	UpdatedAt   time.Time        `json:"updated_at" db:"updated_at"`
+	Steps       json.RawMessage  `json:"steps" db:"steps"`
 }

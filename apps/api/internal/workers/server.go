@@ -2,7 +2,10 @@ package workers
 
 import (
 	"api/internal/logger"
+	"api/internal/models"
+	"api/internal/repository"
 	"context"
+	"encoding/json"
 
 	"github.com/hibiken/asynq"
 )
@@ -31,11 +34,92 @@ func StartWorkerService(redisUrl string) {
 }
 
 func HandleWorkflowRunTask(ctx context.Context, t *asynq.Task) error {
-	logger.Info("Workflow Run Task: %v", t)
+	var payload GithubWorkflowRunPayload
+	if err := json.Unmarshal(t.Payload(), &payload); err != nil {
+		logger.Error("Failed to unmarshal workflow run: %v", err)
+		return err
+	}
+
+	repo, err := repository.GetRepositoryByGithubID(ctx, payload.Repository.ID)
+	if err != nil {
+		logger.Error("Failed to get repository: %v", err)
+		return err
+	}
+	if repo == nil {
+		logger.Info("Repository %d not found in DB, ignoring run", payload.Repository.ID)
+		return nil
+	}
+
+	var durationMs *int
+	if !payload.WorkflowRun.UpdatedAt.IsZero() && !payload.WorkflowRun.CreatedAt.IsZero() {
+		dur := int(payload.WorkflowRun.UpdatedAt.Sub(payload.WorkflowRun.CreatedAt).Milliseconds())
+		durationMs = &dur
+	}
+
+	run := &models.WorkflowRun{
+		RepositoryID: repo.ID,
+		GithubRunID:  payload.WorkflowRun.ID,
+		Name:         payload.WorkflowRun.Name,
+		Status:       payload.WorkflowRun.Status,
+		Conclusion:   payload.WorkflowRun.Conclusion,
+		Event:        payload.WorkflowRun.Event,
+		Actor:        payload.WorkflowRun.Actor.Login,
+		Branch:       payload.WorkflowRun.HeadBranch,
+		DurationMs:   durationMs,
+		StartedAt:    &payload.WorkflowRun.CreatedAt,
+		CompletedAt:  &payload.WorkflowRun.UpdatedAt,
+	}
+
+	if err := repository.UpsertWorkflowRun(ctx, run); err != nil {
+		logger.Error("Failed to upsert workflow run: %v", err)
+		return err
+	}
+
+	logger.Info("Successfully saved workflow_run %d for repo %s", run.GithubRunID, repo.Name)
 	return nil
 }
 
 func HandleWorkflowJobTask(ctx context.Context, t *asynq.Task) error {
-	logger.Info("Workflow Job Task: %v", t)
+	var payload GithubWorkflowJobPayload
+	if err := json.Unmarshal(t.Payload(), &payload); err != nil {
+		logger.Error("Failed to unmarshal workflow job: %v", err)
+		return err
+	}
+
+	parentRun, err := repository.GetWorkflowRunByGithubID(ctx, payload.WorkflowJob.RunID)
+	if err != nil {
+		logger.Error("Failed to get parent workflow run: %v", err)
+		return err
+	}
+	if parentRun == nil {
+		logger.Info("Parent WorkflowRun %d not found in DB, ignoring job", payload.WorkflowJob.RunID)
+		return nil
+	}
+
+	var durationMs *int
+	if payload.WorkflowJob.CompletedAt != nil && payload.WorkflowJob.StartedAt != nil {
+		dur := int(payload.WorkflowJob.CompletedAt.Sub(*payload.WorkflowJob.StartedAt).Milliseconds())
+		durationMs = &dur
+	}
+
+	job := &models.WorkflowJob{
+		RunID:       parentRun.ID,
+		GithubJobID: payload.WorkflowJob.ID,
+		Name:        payload.WorkflowJob.Name,
+		Status:      payload.WorkflowJob.Status,
+		Conclusion:  payload.WorkflowJob.Conclusion,
+		RunnerName:  payload.WorkflowJob.RunnerName,
+		DurationMs:  durationMs,
+		StartedAt:   payload.WorkflowJob.StartedAt,
+		CompletedAt: payload.WorkflowJob.CompletedAt,
+		Steps:       payload.WorkflowJob.Steps,
+	}
+
+	if err := repository.UpsertWorkflowJob(ctx, job); err != nil {
+		logger.Error("Failed to upsert workflow job: %v", err)
+		return err
+	}
+
+	logger.Info("Successfully saved workflow_job %d for run %s", job.GithubJobID, parentRun.Name)
 	return nil
 }
