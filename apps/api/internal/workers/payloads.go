@@ -1,0 +1,52 @@
+package workers
+
+import (
+	"encoding/json"
+	"time"
+)
+
+// GithubWorkflowRunPayload represents the raw JSON sent by GitHub for workflow_run events
+type GithubWorkflowRunPayload struct {
+	Action      string `json:"action"`
+	WorkflowRun struct {
+		ID         int64      `json:"id"`
+		Name       string     `json:"name"`
+		Status     string     `json:"status"`
+		Conclusion *string    `json:"conclusion"`
+		Event      string     `json:"event"`
+		HeadBranch string     `json:"head_branch"`
+		Actor      struct {
+			Login string `json:"login"`
+		} `json:"actor"`
+		CreatedAt time.Time `json:"created_at"`
+		UpdatedAt time.Time `json:"updated_at"`
+	} `json:"workflow_run"`
+	Repository struct {
+		ID int64 `json:"id"`
+	} `json:"repository"`
+	Installation struct {
+		ID int64 `json:"id"`
+	} `json:"installation"`
+}
+
+// GithubWorkflowJobPayload represents the raw JSON sent by GitHub for workflow_job events
+type GithubWorkflowJobPayload struct {
+	Action      string `json:"action"`
+	WorkflowJob struct {
+		ID          int64      `json:"id"`
+		RunID       int64      `json:"run_id"`
+		Name        string     `json:"name"`
+		Status      string     `json:"status"`
+		Conclusion  *string    `json:"conclusion"`
+		RunnerName  *string          `json:"runner_name"`
+		StartedAt   *time.Time       `json:"started_at"`
+		CompletedAt *time.Time       `json:"completed_at"`
+		Steps       json.RawMessage  `json:"steps"`
+	} `json:"workflow_job"`
+	Repository struct {
+		ID int64 `json:"id"`
+	} `json:"repository"`
+	Installation struct {
+		ID int64 `json:"id"`
+	} `json:"installation"`
+}
