@@ -61,6 +61,7 @@ func HandleGithubWebhook(cfg *config.Config) gin.HandlerFunc {
 			c.JSON(http.StatusUnauthorized, gin.H{"error": "Unauthorized"})
 			return
 		}
+		logger.Info("Processing webhook event %s for user ID %s", githubEvent, user.ID)
 
 		switch githubEvent {
 
@@ -74,17 +75,6 @@ func HandleGithubWebhook(cfg *config.Config) gin.HandlerFunc {
 			logger.Info("Repository webhook request")
 
 		case "workflow_run", "workflow_job", "workflow_dispatch":
-			limitReached, err := hasLimitReached(c.Request.Context(), user)
-			if err != nil {
-				logger.Error("Failed to check limit: %v", err)
-				c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to check limit"})
-				return
-			} else if limitReached {
-				logger.Info("User %s exceeded workflow limit", user.ID)
-				c.JSON(http.StatusPaymentRequired, gin.H{"error": "Workflow limit exceeded"})
-				return
-			}
-
 			switch githubEvent {
 			case "workflow_run":
 				task, _ := workers.NewWorkflowRunTask(rawBody)

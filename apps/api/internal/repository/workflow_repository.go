@@ -78,15 +78,16 @@ func UpsertWorkflowJob(ctx context.Context, job *models.WorkflowJob) error {
 
 func GetWorkflowRunByGithubID(ctx context.Context, githubRunID int64) (*models.WorkflowRun, error) {
 	query := `
-		SELECT id, user_id, repository_id, github_run_id, name, status, conclusion, event, actor, branch, duration_ms, started_at, completed_at, created_at, updated_at
-		FROM workflow_runs
-		WHERE github_run_id = $1
+		SELECT r.id, r.user_id, r.repository_id, r.github_run_id, r.name, r.status, r.conclusion, r.event, r.actor, r.branch, r.duration_ms, r.started_at, r.completed_at, r.created_at, r.updated_at, repo.name AS repo_name
+		FROM workflow_runs r
+		JOIN repositories repo ON r.repository_id = repo.id
+		WHERE r.github_run_id = $1
 	`
 	var run models.WorkflowRun
 	err := db.Pool.QueryRow(ctx, query, githubRunID).Scan(
 		&run.ID, &run.UserId, &run.RepositoryID, &run.GithubRunID, &run.Name, &run.Status, &run.Conclusion,
 		&run.Event, &run.Actor, &run.Branch, &run.DurationMs, &run.StartedAt, &run.CompletedAt,
-		&run.CreatedAt, &run.UpdatedAt,
+		&run.CreatedAt, &run.UpdatedAt, &run.RepoName,
 	)
 	if err != nil {
 		if err.Error() == "no rows in result set" {
@@ -99,9 +100,11 @@ func GetWorkflowRunByGithubID(ctx context.Context, githubRunID int64) (*models.W
 
 func GetWorkflowRunsByUserId(ctx context.Context, userID string) ([]models.WorkflowRun, error) {
 	query := `
-		SELECT id, user_id, repository_id, github_run_id, name, status, conclusion, event, actor, branch, duration_ms, started_at, completed_at, created_at, updated_at
-		FROM workflow_runs
-		WHERE user_id = $1
+		SELECT r.id, r.user_id, r.repository_id, r.github_run_id, r.name, r.status, r.conclusion, r.event, r.actor, r.branch, r.duration_ms, r.started_at, r.completed_at, r.created_at, r.updated_at, repo.name AS repo_name
+		FROM workflow_runs r
+		JOIN repositories repo ON r.repository_id = repo.id
+		WHERE r.user_id = $1
+		ORDER BY r.created_at DESC
 	`
 	rows, err := db.Pool.Query(ctx, query, userID)
 	if err != nil {
@@ -113,7 +116,7 @@ func GetWorkflowRunsByUserId(ctx context.Context, userID string) ([]models.Workf
 	for rows.Next() {
 		var run models.WorkflowRun
 		err := rows.Scan(
-			&run.ID, &run.UserId, &run.RepositoryID, &run.GithubRunID, &run.Name, &run.Status, &run.Conclusion, &run.Event, &run.Actor, &run.Branch, &run.DurationMs, &run.StartedAt, &run.CompletedAt, &run.CreatedAt, &run.UpdatedAt,
+			&run.ID, &run.UserId, &run.RepositoryID, &run.GithubRunID, &run.Name, &run.Status, &run.Conclusion, &run.Event, &run.Actor, &run.Branch, &run.DurationMs, &run.StartedAt, &run.CompletedAt, &run.CreatedAt, &run.UpdatedAt, &run.RepoName,
 		)
 		if err != nil {
 			return nil, err
@@ -125,15 +128,16 @@ func GetWorkflowRunsByUserId(ctx context.Context, userID string) ([]models.Workf
 
 func GetWorkflowRunByID(ctx context.Context, runID string) (*models.WorkflowRun, error) {
 	query := `
-		SELECT id, user_id, repository_id, github_run_id, name, status, conclusion, event, actor, branch, duration_ms, started_at, completed_at, created_at, updated_at
-		FROM workflow_runs
-		WHERE id = $1
+		SELECT r.id, r.user_id, r.repository_id, r.github_run_id, r.name, r.status, r.conclusion, r.event, r.actor, r.branch, r.duration_ms, r.started_at, r.completed_at, r.created_at, r.updated_at, repo.name AS repo_name
+		FROM workflow_runs r
+		JOIN repositories repo ON r.repository_id = repo.id
+		WHERE r.id = $1
 	`
 	var run models.WorkflowRun
 	err := db.Pool.QueryRow(ctx, query, runID).Scan(
 		&run.ID, &run.UserId, &run.RepositoryID, &run.GithubRunID, &run.Name, &run.Status, &run.Conclusion,
 		&run.Event, &run.Actor, &run.Branch, &run.DurationMs, &run.StartedAt, &run.CompletedAt,
-		&run.CreatedAt, &run.UpdatedAt,
+		&run.CreatedAt, &run.UpdatedAt, &run.RepoName,
 	)
 	if err != nil {
 		if err.Error() == "no rows in result set" {

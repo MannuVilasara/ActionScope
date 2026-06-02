@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { GitBranch, GitPullRequest, Clock3, CalendarClock, Hand, ChevronRight } from 'lucide-react'
 import type { WorkflowRun, TriggerEvent } from '@/lib/runs-data'
 import { StatusIcon } from './status-badge'
-import { formatDuration, relativeTime, EVENT_LABEL } from '@/lib/runs-data'
+import { formatDuration, relativeTime, getEventLabel } from '@/lib/runs-data'
 import { useNow } from '@/hooks/use-now'
 
 const EVENT_ICON: Record<TriggerEvent, typeof GitBranch> = {
@@ -20,7 +20,7 @@ export function RunRow({ run }: { run: WorkflowRun }) {
   const elapsed = live
     ? Math.max(0, Math.floor((now - new Date(run.startedAt).getTime()) / 1000))
     : run.durationSec
-  const EventIcon = EVENT_ICON[run.event]
+  const EventIcon = EVENT_ICON[run.event as TriggerEvent] || GitBranch
 
   return (
     <Link
@@ -45,7 +45,7 @@ export function RunRow({ run }: { run: WorkflowRun }) {
             {run.branch}
           </span>
           <span className="hidden sm:inline">{run.commit.author}</span>
-          <span className="hidden md:inline">{EVENT_LABEL[run.event]}</span>
+          <span className="hidden md:inline">{getEventLabel(run.event)}</span>
         </div>
       </div>
 

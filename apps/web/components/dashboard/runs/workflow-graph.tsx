@@ -126,7 +126,7 @@ export function WorkflowGraph({
         </svg>
 
         {positioned.map((p) => {
-          const cfg = STATUS_CONFIG[p.job.status]
+          const cfg = STATUS_CONFIG[p.job.status] || STATUS_CONFIG['queued']
           const selected = selectedId === p.job.id
           return (
             <button

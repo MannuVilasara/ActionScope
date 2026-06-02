@@ -60,6 +60,7 @@ func main() {
 		protected.GET("/repositories", handlers.ListRepositories())
 
 		protected.GET("/runs", handlers.ListWorkflowRuns())
+		protected.GET("/runs/stream", handlers.StreamAllWorkflowRuns())
 		protected.GET("/runs/:id", handlers.GetWorkflowRunDetail())
 
 		protected.GET("/runs/:id/stream", handlers.StreamRunTelemetry())

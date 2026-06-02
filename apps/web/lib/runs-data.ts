@@ -1,5 +1,23 @@
 export type RunStatus = 'queued' | 'running' | 'success' | 'failed' | 'cancelled'
 
+export function mapGithubStatus(status: string, conclusion: string | null | undefined): RunStatus {
+  if (!status) return 'queued'
+  const s = status.toLowerCase()
+  const c = conclusion?.toLowerCase()
+  if (s === 'completed') {
+    if (c === 'success') return 'success'
+    if (c === 'failure' || c === 'failed') return 'failed'
+    if (c === 'cancelled' || c === 'canceled') return 'cancelled'
+    return 'success'
+  }
+  if (s === 'in_progress') return 'running'
+  if (s === 'queued' || s === 'requested' || s === 'waiting') return 'queued'
+  if (['success', 'failed', 'running', 'queued', 'cancelled'].includes(s)) {
+    return s as RunStatus
+  }
+  return 'queued'
+}
+
 export type TriggerEvent = 'push' | 'pull_request' | 'schedule' | 'manual'
 
 export interface Commit {
@@ -110,6 +128,16 @@ export const EVENT_LABEL: Record<TriggerEvent, string> = {
   pull_request: 'Pull Request',
   schedule: 'Scheduled',
   manual: 'Manual',
+}
+
+export function getEventLabel(event: string): string {
+  if (!event) return 'Push'
+  const e = event.toLowerCase()
+  if (e === 'push') return 'Push'
+  if (e === 'pull_request') return 'Pull Request'
+  if (e === 'schedule') return 'Scheduled'
+  if (e === 'manual' || e === 'workflow_dispatch') return 'Manual'
+  return event.split('_').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')
 }
 
 export function formatDuration(totalSec: number) {

@@ -17,11 +17,11 @@ import { WorkflowGraph } from './workflow-graph'
 import { LogsViewer } from './logs-viewer'
 import { JobSteps } from './job-steps'
 import { StatusIcon } from './status-badge'
-import { STATUS_CONFIG, formatDuration, EVENT_LABEL } from '@/lib/runs-data'
+import { STATUS_CONFIG, formatDuration, getEventLabel } from '@/lib/runs-data'
 import { cn } from '@/lib/utils'
 
-export function RunDetail({ run }: { run: WorkflowRun }) {
-  const { status, jobs, logs, streaming } = useSimulatedRun(run)
+export function RunDetail({ runId }: { runId: string }) {
+  const { run, status, jobs, logs, streaming, loading } = useSimulatedRun(runId)
   const [selectedId, setSelectedId] = useState<string | null>(null)
 
   useEffect(() => {
@@ -34,11 +34,53 @@ export function RunDetail({ run }: { run: WorkflowRun }) {
 
   const live = status === 'running' || status === 'queued'
   const now = useNow(live)
+
+  if (loading || !run) {
+    return (
+      <div className="space-y-6">
+        <Link
+          href="/dashboard/runs"
+          className="mb-4 inline-flex items-center gap-1.5 text-xs font-mono text-zinc-550 hover:text-white transition-colors"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" />
+          [ BACK_TO_ALL_RUNS ]
+        </Link>
+
+        {/* Title + Metadata Block Skeleton */}
+        <div className="border-b border-zinc-900 pb-5">
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between mt-2">
+            <div className="flex items-start gap-3 w-full animate-pulse">
+              <div className="h-9 w-9 rounded bg-zinc-900 shrink-0" />
+              <div className="space-y-2 flex-1">
+                <div className="h-6 w-1/3 bg-zinc-900 rounded" />
+                <div className="h-4 w-1/2 bg-zinc-900 rounded" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Graph Area Skeleton */}
+        <div className="h-48 rounded-lg border border-zinc-900 bg-[#0c0c0e]/95 flex items-center justify-center">
+          <div className="flex flex-col items-center gap-3">
+            <div className="w-6 h-6 border-2 border-purple-500 border-t-transparent rounded-full animate-spin" />
+            <span className="text-xs text-zinc-550 font-mono">Loading telemetry topology...</span>
+          </div>
+        </div>
+
+        {/* Job list / logs viewer layout skeleton */}
+        <div className="grid grid-cols-1 gap-6 xl:grid-cols-[320px_1fr] animate-pulse">
+          <div className="h-64 rounded bg-[#0c0c0e]/95 border border-zinc-900" />
+          <div className="h-64 rounded bg-[#0c0c0e]/95 border border-zinc-900" />
+        </div>
+      </div>
+    )
+  }
+
   const elapsed = live
     ? Math.max(0, Math.floor((now - new Date(run.startedAt).getTime()) / 1000))
     : run.durationSec
 
-  const cfg = STATUS_CONFIG[status]
+  const cfg = STATUS_CONFIG[status] || STATUS_CONFIG['queued']
   const selectedJob = jobs.find((j) => j.id === selectedId) ?? jobs[0]
   const completedJobs = jobs.filter((j) => j.status === 'success').length
 
@@ -83,7 +125,7 @@ export function RunDetail({ run }: { run: WorkflowRun }) {
                   <User className="h-3.5 w-3.5" />
                   {run.commit.author}
                 </span>
-                <span>{EVENT_LABEL[run.event]}</span>
+                 <span>{getEventLabel(run.event)}</span>
                 <span className="flex items-center gap-1 font-mono">
                   <Clock3 className="h-3.5 w-3.5" />
                   {status === 'queued' ? 'waiting' : formatDuration(elapsed)}

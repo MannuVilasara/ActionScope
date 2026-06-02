@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import type { WorkflowRun, Job, RunStatus } from '@/lib/runs-data'
-import { baseLogLines } from '@/lib/runs-data'
+import { baseLogLines, mapGithubStatus } from '@/lib/runs-data'
 
 export interface LogLine {
   id: number
@@ -11,51 +11,83 @@ export interface LogLine {
 }
 
 export interface SimulatedRun {
+  run: WorkflowRun | null
   status: RunStatus
   jobs: Job[]
   logs: LogLine[]
   streaming: boolean
+  loading: boolean
 }
 
-export function useSimulatedRun(run: WorkflowRun): SimulatedRun {
-  const [jobs, setJobs] = useState<Job[]>(() => run.jobs)
-  const [status, setStatus] = useState<RunStatus>(run.status)
-  const [logCount, setLogCount] = useState<number>(() =>
-    run.status === 'queued' ? 0 : run.status === 'running' ? 14 : baseLogLines.length
-  )
-  const [streaming, setStreaming] = useState(run.status === 'running')
+export function useSimulatedRun(runId: string): SimulatedRun {
+  const [run, setRun] = useState<WorkflowRun | null>(null)
+  const [jobs, setJobs] = useState<Job[]>([])
+  const [status, setStatus] = useState<RunStatus>('queued')
+  const [loading, setLoading] = useState(true)
+  const [logCount, setLogCount] = useState<number>(0)
+  const [streaming, setStreaming] = useState(false)
 
   useEffect(() => {
     const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:8080'
+    setLoading(true)
     
-    fetch(`${baseUrl}/api/v1/runs/${run.id}`, { credentials: 'include' })
+    fetch(`${baseUrl}/api/v1/runs/${runId}`, { credentials: 'include' })
       .then((res) => {
         if (res.ok) return res.json()
         throw new Error('Failed to fetch initial run details')
       })
       .then((data) => {
         if (data.run) {
-          setStatus(data.run.status)
-          setStreaming(data.run.status === 'running')
+          const fetchedRun: WorkflowRun = {
+            id: data.run.id,
+            runNumber: data.run.github_run_id,
+            repoId: data.run.repository_id,
+            repoName: data.run.repo_name || data.run.name,
+            workflowName: data.run.name,
+            branch: data.run.branch,
+            event: data.run.event,
+            status: mapGithubStatus(data.run.status, data.run.conclusion),
+            commit: {
+              sha: data.run.github_run_id.toString().slice(0, 7),
+              message: data.run.name,
+              author: data.run.actor,
+              authorInitials: data.run.actor ? data.run.actor.slice(0, 2).toUpperCase() : 'GH'
+            },
+            startedAt: data.run.started_at || new Date().toISOString(),
+            durationSec: data.run.duration_ms ? Math.round(data.run.duration_ms / 1000) : 0,
+            jobs: []
+          }
+          setRun(fetchedRun)
+          setStatus(fetchedRun.status)
+          setStreaming(fetchedRun.status === 'running')
+          setLogCount(fetchedRun.status === 'queued' ? 0 : fetchedRun.status === 'running' ? 14 : baseLogLines.length)
         }
         if (data.jobs && data.jobs.length > 0) {
           const formattedJobs: Job[] = data.jobs.map((job: any) => ({
             id: job.id,
             name: job.name,
-            status: job.status as RunStatus,
+            status: mapGithubStatus(job.status, job.conclusion),
             durationSec: job.duration_ms ? Math.round(job.duration_ms / 1000) : 0,
             dependsOn: job.depends_on || [],
-            steps: job.steps ? JSON.parse(job.steps) : []
+            steps: job.steps ? (typeof job.steps === 'string' ? JSON.parse(job.steps) : job.steps) : []
           }))
           setJobs(formattedJobs)
+        } else {
+          setJobs([])
         }
       })
-      .catch((err) => console.error('Initial state load failed:', err))
-  }, [run.id])
+      .catch((err) => {
+        console.error('Initial state load failed:', err)
+      })
+      .finally(() => {
+        setLoading(false)
+      })
+  }, [runId])
 
   useEffect(() => {
+    if (loading || !run) return
     const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:8080'
-    const eventSource = new EventSource(`${baseUrl}/api/v1/runs/${run.id}/stream`, {
+    const eventSource = new EventSource(`${baseUrl}/api/v1/runs/${runId}/stream`, {
       withCredentials: true
     })
 
@@ -64,8 +96,9 @@ export function useSimulatedRun(run: WorkflowRun): SimulatedRun {
         const payload = JSON.parse(event.data)
         if (payload.type === 'run') {
           const runUpdate = payload.data
-          setStatus(runUpdate.status as RunStatus)
-          setStreaming(runUpdate.status === 'running')
+          const mappedStatus = mapGithubStatus(runUpdate.status, runUpdate.conclusion)
+          setStatus(mappedStatus)
+          setStreaming(mappedStatus === 'running')
         } else if (payload.type === 'job') {
           const jobUpdate = payload.data
           setJobs((currentJobs) => {
@@ -73,9 +106,9 @@ export function useSimulatedRun(run: WorkflowRun): SimulatedRun {
               if (j.id === jobUpdate.id || j.name === jobUpdate.name) {
                 return {
                   ...j,
-                  status: jobUpdate.status as RunStatus,
+                  status: mapGithubStatus(jobUpdate.status, jobUpdate.conclusion),
                   durationSec: jobUpdate.duration_ms ? Math.round(jobUpdate.duration_ms / 1000) : j.durationSec,
-                  steps: jobUpdate.steps ? JSON.parse(jobUpdate.steps) : j.steps
+                  steps: jobUpdate.steps ? (typeof jobUpdate.steps === 'string' ? JSON.parse(jobUpdate.steps) : jobUpdate.steps) : j.steps
                 }
               }
               return j
@@ -94,15 +127,15 @@ export function useSimulatedRun(run: WorkflowRun): SimulatedRun {
     return () => {
       eventSource.close()
     }
-  }, [run.id])
+  }, [runId, loading, run])
 
   useEffect(() => {
-    if (!streaming) return
+    if (loading || !streaming) return
     const id = setInterval(() => {
       setLogCount((c) => Math.min(c + 1, baseLogLines.length))
     }, 850)
     return () => clearInterval(id)
-  }, [streaming])
+  }, [streaming, loading])
 
   const lastStatusRef = useRef(status)
   useEffect(() => {
@@ -119,5 +152,5 @@ export function useSimulatedRun(run: WorkflowRun): SimulatedRun {
     text: l.text,
   }))
 
-  return { status, jobs, logs, streaming }
+  return { run, status, jobs, logs, streaming, loading }
 }

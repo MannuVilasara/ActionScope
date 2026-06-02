@@ -69,6 +69,7 @@ func HandleWorkflowRunTask(ctx context.Context, t *asynq.Task) error {
 		DurationMs:   durationMs,
 		StartedAt:    &payload.WorkflowRun.CreatedAt,
 		CompletedAt:  &payload.WorkflowRun.UpdatedAt,
+		RepoName:     repo.Name,
 	}
 
 	if err := repository.UpsertWorkflowRun(ctx, run); err != nil {
@@ -82,6 +83,7 @@ func HandleWorkflowRunTask(ctx context.Context, t *asynq.Task) error {
 	})
 	if err == nil {
 		helper.GlobalPubSub.Publish(run.ID, eventPayload)
+		helper.GlobalPubSub.Publish("runs", eventPayload)
 	}
 
 	logger.Info("Successfully saved workflow_run %d for repo %s", run.GithubRunID, repo.Name)

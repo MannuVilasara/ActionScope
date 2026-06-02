@@ -21,6 +21,7 @@ type WorkflowRun struct {
 	CompletedAt  *time.Time `json:"completed_at" db:"completed_at"`
 	CreatedAt    time.Time  `json:"created_at" db:"created_at"`
 	UpdatedAt    time.Time  `json:"updated_at" db:"updated_at"`
+	RepoName     string     `json:"repo_name" db:"repo_name"`
 }
 
 type WorkflowJob struct {
