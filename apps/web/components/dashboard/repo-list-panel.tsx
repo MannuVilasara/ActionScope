@@ -76,14 +76,7 @@ export const RepoListPanel = () => {
         throw new Error('Sync failed')
       }
 
-      const data = await res.json()
-      // If the backend returns repositories list directly on successful sync
-      if (data.repositories) {
-        setRepos(data.repositories)
-      } else {
-        // Fallback: refetch repos from DB
-        await fetchRepos()
-      }
+      await fetchRepos()
       toast.success('Repositories synced successfully!', { id: toastId })
     } catch (err) {
       console.error('Sync failed:', err)

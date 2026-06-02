@@ -93,7 +93,6 @@ func SyncRepositories(cfg *config.Config) gin.HandlerFunc {
 		c.JSON(http.StatusOK, gin.H{
 			"message": "Repositories synced successfully",
 			"count":   len(repos),
-			"repositories": reposToUpsert,
 		})
 	}
 }
