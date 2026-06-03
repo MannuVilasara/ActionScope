@@ -28,7 +28,7 @@ export const Navbar = () => {
   const leftRoutes = [
     { label: 'Product', href: '/product' },
     { label: 'Developers', href: '/developers' },
-    { label: 'Solutions', href: '/#features' },
+    { label: 'Solutions', href: '/solutions' },
     { label: 'Pricing', href: '/pricing' }
   ]
 
