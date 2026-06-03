@@ -5,7 +5,7 @@
 @font-face {
   font-family: 'PP Neue Montreal';
   src: url('/fonts/PPNeueMontreal-Regular.woff2') format('woff2'),
-       url('/fonts/PPNeueMontreal-Regular.woff') format('woff');
+    url('/fonts/PPNeueMontreal-Regular.woff') format('woff');
   font-weight: 400;
   font-style: normal;
   font-display: swap;
@@ -14,7 +14,7 @@
 @font-face {
   font-family: 'PP Neue Montreal';
   src: url('/fonts/PPNeueMontreal-Medium.woff2') format('woff2'),
-       url('/fonts/PPNeueMontreal-Medium.woff') format('woff');
+    url('/fonts/PPNeueMontreal-Medium.woff') format('woff');
   font-weight: 500;
   font-style: normal;
   font-display: swap;
@@ -23,7 +23,7 @@
 @font-face {
   font-family: 'PP Neue Montreal';
   src: url('/fonts/PPNeueMontreal-Bold.woff2') format('woff2'),
-       url('/fonts/PPNeueMontreal-Bold.woff') format('woff');
+    url('/fonts/PPNeueMontreal-Bold.woff') format('woff');
   font-weight: 700;
   font-style: normal;
   font-display: swap;
@@ -32,7 +32,7 @@
 @font-face {
   font-family: 'Roobert';
   src: url('/fonts/Roobert-Regular.woff2') format('woff2'),
-       url('/fonts/Roobert-Regular.woff') format('woff');
+    url('/fonts/Roobert-Regular.woff') format('woff');
   font-weight: 400;
   font-style: normal;
   font-display: swap;
@@ -41,7 +41,7 @@
 @font-face {
   font-family: 'Roobert';
   src: url('/fonts/Roobert-Medium.woff2') format('woff2'),
-       url('/fonts/Roobert-Medium.woff') format('woff');
+    url('/fonts/Roobert-Medium.woff') format('woff');
   font-weight: 500;
   font-style: normal;
   font-display: swap;
@@ -50,7 +50,7 @@
 @font-face {
   font-family: 'Roobert';
   src: url('/fonts/Roobert-Bold.woff2') format('woff2'),
-       url('/fonts/Roobert-Bold.woff') format('woff');
+    url('/fonts/Roobert-Bold.woff') format('woff');
   font-weight: 700;
   font-style: normal;
   font-display: swap;
@@ -185,7 +185,12 @@
     font-family: "PP Neue Montreal", var(--font-inter), sans-serif;
   }
 
-  h1, h2, h3, h4, h5, h6 {
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
     font-family: "Roobert", var(--font-plus-jakarta), sans-serif;
   }
 }
@@ -193,8 +198,8 @@
 @layer utilities {
   .bg-grid-pattern {
     background-image:
-      linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+      linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
     background-size: 32px 32px;
   }
 

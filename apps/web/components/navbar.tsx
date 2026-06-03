@@ -29,7 +29,7 @@ export const Navbar = () => {
     { label: 'Product', href: '/product' },
     { label: 'Developers', href: '/developers' },
     { label: 'Solutions', href: '/#features' },
-    { label: 'Pricing', href: '/#pricing' }
+    { label: 'Pricing', href: '/pricing' }
   ]
 
   return (
