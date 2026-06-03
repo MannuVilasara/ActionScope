@@ -6,12 +6,16 @@ import gsap from 'gsap'
 import { Navbar } from '@/components/navbar'
 import { Footer } from '@/components/footer'
 
-// Custom monochrome/architectural SVGs for consistent flat styling
 const NextjsLogo = () => (
   <svg viewBox="0 0 180 180" fill="none" className="w-12 h-12 text-zinc-450 group-hover:text-white transition-colors duration-300">
-    <circle cx="90" cy="90" r="90" fill="black" stroke="#18181b" strokeWidth="2" />
-    <path d="M149.508 157.52L69.142 54.0001H54V125.922H66.8136V73.4912L138.376 165.659C142.368 163.2 146.108 160.456 149.508 157.52Z" fill="currentColor" />
-    <rect x="115.96" y="54" width="12.8" height="71.9224" fill="currentColor" />
+    <mask id="mask0" mask-type="alpha" maskUnits="userSpaceOnUse" x="0" y="0" width="180" height="180">
+      <circle cx="90" cy="90" r="90" fill="black" />
+    </mask>
+    <g mask="url(#mask0)">
+      <circle cx="90" cy="90" r="90" fill="black" stroke="#18181b" strokeWidth="2" />
+      <path d="M149.508 157.52L69.142 54.0001H54V125.922H66.8136V73.4912L138.376 165.659C142.368 163.2 146.108 160.456 149.508 157.52Z" fill="currentColor" />
+      <rect x="115.96" y="54" width="12.8" height="71.9224" fill="currentColor" />
+    </g>
   </svg>
 )
 
@@ -48,7 +52,6 @@ const WebhookLogo = () => (
 export const SolutionsClient = () => {
   const [activeLineCount, setActiveLineCount] = useState(3)
 
-  // Simulation loop for live terminal log outputs
   useEffect(() => {
     const interval = setInterval(() => {
       setActiveLineCount((prev) => (prev >= 6 ? 1 : prev + 1))
@@ -141,7 +144,6 @@ export const SolutionsClient = () => {
 
       <main className="flex-1 flex flex-col pt-16">
         
-        {/* Aligned Hero Section */}
         <section className="w-full relative py-20 md:py-32 overflow-hidden border-b border-zinc-900 bg-grid-pattern">
           
           <div className="absolute top-[-10%] right-[-10%] w-[45%] h-[45%] rounded-full bg-purple-500/5 blur-3xl pointer-events-none"></div>
@@ -149,7 +151,6 @@ export const SolutionsClient = () => {
 
           <div className="mx-auto max-w-7xl px-4 md:px-8 relative z-10 flex flex-col lg:flex-row items-center justify-between gap-16">
             
-            {/* Left Hero Texts */}
             <div className="max-w-2xl text-left space-y-6">
               <span className="font-mono text-[9px] uppercase tracking-widest text-zinc-550 font-bold">
                 TELEMETRY STACK
@@ -176,9 +177,7 @@ export const SolutionsClient = () => {
               </div>
             </div>
 
-            {/* Right Side: Lightweight Live Telemetry Terminal Widget */}
             <div className="w-full lg:w-[500px] shrink-0 bg-[#07070a]/90 border border-zinc-900 rounded-xl p-6 font-mono text-[10px] md:text-[11px] text-zinc-400 select-none shadow-2xl relative overflow-hidden">
-              {/* Terminal Window Header */}
               <div className="flex items-center justify-between border-b border-zinc-900/80 pb-3.5 mb-4">
                 <div className="flex items-center gap-2">
                   <span className="h-2 w-2 rounded-full bg-zinc-800"></span>
@@ -188,7 +187,6 @@ export const SolutionsClient = () => {
                 <span className="text-[9px] uppercase tracking-wider text-zinc-650 font-bold font-mono">telemetry-stream.log</span>
                 <div className="h-2 w-2"></div>
               </div>
-              {/* Dynamic Terminal Lines */}
               <div className="space-y-3 leading-relaxed min-h-[170px]">
                 {terminalLogs.slice(0, activeLineCount).map((log, idx) => (
                   <div key={idx} className="flex items-start gap-2.5 transition-all duration-300">
@@ -197,7 +195,6 @@ export const SolutionsClient = () => {
                     <span className="text-zinc-300 leading-normal">{log.text}</span>
                   </div>
                 ))}
-                {/* Blinking Cursor Prompt */}
                 <div className="flex items-center gap-2">
                   <span className="text-zinc-600 shrink-0">[{terminalLogs[activeLineCount - 1]?.offset || '+0.0ms'}]</span>
                   <span className="text-zinc-550 font-bold tracking-wider shrink-0 min-w-[70px]">SYSTEM</span>
@@ -209,7 +206,6 @@ export const SolutionsClient = () => {
           </div>
         </section>
 
-        {/* Featured Architecture Spotlight Card (Redis Pub/Sub & SSE) */}
         <section className="w-full py-16 border-b border-zinc-900/60 bg-[#050505] select-none">
           <div className="mx-auto max-w-7xl px-4 md:px-8">
             
@@ -220,7 +216,6 @@ export const SolutionsClient = () => {
             >
               <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
                 
-                {/* Logo spotlight box */}
                 <div className="lg:col-span-4 bg-black flex items-center justify-center p-12 lg:border-r border-zinc-900">
                   <div className="flex flex-col items-center gap-4 text-center">
                     <RedisLogo />
@@ -228,7 +223,6 @@ export const SolutionsClient = () => {
                   </div>
                 </div>
 
-                {/* Info Text Spotlight */}
                 <div className="lg:col-span-8 p-8 md:p-12 flex flex-col justify-center space-y-6">
                   <span className="rounded border border-red-500/20 bg-red-500/10 text-red-400 text-[8px] font-bold font-mono tracking-widest px-2.5 py-1 self-start uppercase">
                     SPOTLIGHT ARCHITECTURE
@@ -256,11 +250,9 @@ export const SolutionsClient = () => {
           </div>
         </section>
 
-        {/* 3-Column Solutions Grid */}
         <section className="w-full py-20 bg-black">
           <div className="mx-auto max-w-7xl px-4 md:px-8">
             
-            {/* Section Title */}
             <div className="mb-16 text-left space-y-3">
               <span className="font-mono text-[9px] uppercase tracking-widest text-zinc-550 font-bold">
                 EXPLORE CORE PILLARS
@@ -270,7 +262,6 @@ export const SolutionsClient = () => {
               </h2>
             </div>
 
-            {/* Solutions Cards Grid */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
               {solutions.map((item, idx) => (
                 <div
@@ -281,14 +272,12 @@ export const SolutionsClient = () => {
                   style={{ willChange: 'transform' }}
                 >
                   
-                  {/* Top Half: Logo container */}
                   <div className="bg-black/45 border-b border-zinc-900 py-12 px-6 flex items-center justify-center">
                     <div className="transition-transform duration-300 group-hover:scale-105">
                       {item.logo}
                     </div>
                   </div>
 
-                  {/* Bottom Half: Info box */}
                   <div className="p-6 md:p-8 bg-[#09090c]/70 flex-1 flex flex-col justify-between space-y-6">
                     <div className="space-y-4">
                       <span className={`inline-block rounded border px-2 py-0.5 font-mono text-[8px] uppercase font-black ${item.color}`}>

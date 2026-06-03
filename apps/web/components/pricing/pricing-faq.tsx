@@ -32,8 +32,6 @@ export const PricingFaq = () => {
   return (
     <section className="w-full bg-black py-16 border-b border-zinc-900/60 font-sans">
       <div className="mx-auto max-w-4xl px-4 md:px-8">
-
-        {/* Header */}
         <div className="text-center max-w-2xl mx-auto mb-12 space-y-4">
           <div className="flex items-center justify-center gap-2 text-zinc-400">
             <HelpCircle className="h-4 w-4" />
@@ -45,8 +43,6 @@ export const PricingFaq = () => {
             Frequently Asked Questions
           </h2>
         </div>
-
-        {/* Accordion List */}
         <div className="space-y-4 max-w-3xl mx-auto">
           {faqs.map((faq, idx) => {
             const isOpen = openIdx === idx

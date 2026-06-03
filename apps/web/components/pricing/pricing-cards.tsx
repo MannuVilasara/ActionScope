@@ -110,8 +110,6 @@ export const PricingCards = () => {
   return (
     <section className="w-full bg-black py-16 border-b border-zinc-900/60 font-sans bg-grid-pattern">
       <div className="mx-auto max-w-7xl px-4 md:px-8">
-
-        {/* Editorial Title Header */}
         <div className="text-center max-w-3xl mx-auto mb-16 space-y-4">
           <span className="font-mono text-[9px] uppercase tracking-widest text-zinc-500 font-bold">
             PRICING PLANS
@@ -123,8 +121,6 @@ export const PricingCards = () => {
             Start completely free and adjust your plan as your repository pipelines expand. No hidden credit card integrations required.
           </p>
         </div>
-
-        {/* Pricing Cards Grid with 3D Hover tilts */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch max-w-7xl mx-auto">
           {plans.map((plan, idx) => (
             <div
@@ -135,7 +131,6 @@ export const PricingCards = () => {
               style={{ willChange: 'transform' }}
             >
               <div>
-                {/* Header info */}
                 <div className="flex items-center justify-between mb-6">
                   <h3 className="font-mono text-xs font-bold uppercase tracking-wider text-zinc-400">
                     {plan.name}
@@ -144,8 +139,6 @@ export const PricingCards = () => {
                     Plan Limits
                   </span>
                 </div>
-
-                {/* Price Display */}
                 <div className="flex items-baseline gap-1 mb-6">
                   <span className="text-4xl font-extrabold text-white font-sans tracking-tight">
                     {plan.price}
@@ -154,14 +147,10 @@ export const PricingCards = () => {
                     {plan.period}
                   </span>
                 </div>
-
                 <p className="text-[11px] text-zinc-400 font-sans leading-relaxed mb-6">
                   {plan.description}
                 </p>
-
                 <hr className="border-zinc-900/60 my-5" />
-
-                {/* Features list */}
                 <ul className="space-y-3.5 font-sans text-xs text-zinc-400">
                   {plan.features.map((feat, fidx) => (
                     <li key={fidx} className="flex items-start gap-2.5">
@@ -174,8 +163,6 @@ export const PricingCards = () => {
                   ))}
                 </ul>
               </div>
-
-              {/* Action Button */}
               <div className="mt-8">
                 <Link
                   href={plan.ctaLink}
