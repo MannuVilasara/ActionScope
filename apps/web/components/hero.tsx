@@ -37,9 +37,9 @@ export const Hero = () => {
     <section ref={containerRef} className="relative w-full overflow-hidden bg-black py-16 md:py-24 border-b border-zinc-900/60 bg-grid-pattern">
       <div className="relative mx-auto max-w-7xl px-4 md:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 xl:gap-16 items-center">
-          
+
           <div className="lg:col-span-5 flex flex-col space-y-6 text-left relative z-20">
-            <h1 className="gsap-hero-reveal text-4xl font-extrabold tracking-tight text-white sm:text-5xl md:text-[56px] leading-[1.1] font-sans">
+            <h1 className="gsap-hero-reveal text-4xl font-extrabold tracking-tight text-white sm:text-5xl md:text-[56px] leading-[1.1] font-heading">
               Your fastest path to
               <br />
               production for{' '}
@@ -74,7 +74,7 @@ export const Hero = () => {
 
           <div className="lg:col-span-7 w-full flex items-center justify-center relative min-h-[380px]">
             <div className="gsap-dashboard-reveal w-full max-w-xl relative">
-              
+
               <div className="absolute top-[-30px] left-[40px] z-30 hidden sm:flex items-center gap-1.5 bg-zinc-200 text-black font-mono text-[10px] font-bold px-3 py-1.5 rounded-sm border border-zinc-350 shadow-xl shadow-black/40">
                 <span className="opacity-60">$</span>
                 <span>git push</span>
@@ -96,7 +96,7 @@ export const Hero = () => {
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  
+
                   <div className="border border-zinc-900 bg-zinc-950/50 rounded-md p-4 flex flex-col justify-between space-y-4 hover:border-zinc-800 transition-colors duration-200">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
