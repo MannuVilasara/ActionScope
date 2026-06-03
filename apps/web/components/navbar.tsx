@@ -27,10 +27,9 @@ export const Navbar = () => {
 
   const leftRoutes = [
     { label: 'Product', href: '/product' },
-    { label: 'Developers', href: '/#architecture' },
+    { label: 'Developers', href: '/developers' },
     { label: 'Solutions', href: '/#features' },
-    { label: 'Pricing', href: '/#pricing' },
-    { label: 'Company', href: '/#about' }
+    { label: 'Pricing', href: '/#pricing' }
   ]
 
   return (
