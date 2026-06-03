@@ -1,27 +1,26 @@
 'use client'
 
-import React, { useState, useEffect, useRef } from 'react'
+import React, { useEffect, useRef } from 'react'
+import Link from 'next/link'
 import gsap from 'gsap'
 
 export const Pricing = () => {
-  const [billingPeriod, setBillingPeriod] = useState<'monthly' | 'yearly'>('monthly')
   const badgesRef = useRef<HTMLDivElement>(null)
-
-  const proPrice = billingPeriod === 'monthly' ? 19 : 15
-  const billingText = billingPeriod === 'monthly' ? '/ month' : '/ month, billed yearly'
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     const card = e.currentTarget
     const rect = card.getBoundingClientRect()
     const x = e.clientX - rect.left - rect.width / 2
     const y = e.clientY - rect.top - rect.height / 2
-    
+
     gsap.to(card, {
       rotateY: x * 0.02,
       rotateX: -y * 0.02,
-      transformPerspective: 800,
-      boxShadow: '0 20px 40px -15px rgba(0,0,0,0.7)',
+      scale: 1.02,
+      transformPerspective: 1000,
       borderColor: 'rgba(255,255,255,0.15)',
+      backgroundColor: 'rgba(24, 24, 27, 0.5)',
+      boxShadow: '0 25px 50px -12px rgba(0,0,0,0.85)',
       ease: 'power2.out',
       duration: 0.3
     })
@@ -31,8 +30,10 @@ export const Pricing = () => {
     gsap.to(e.currentTarget, {
       rotateY: 0,
       rotateX: 0,
-      boxShadow: '0 4px 20px -5px rgba(0,0,0,0.1)',
+      scale: 1,
       borderColor: 'rgba(255, 255, 255, 0.05)',
+      backgroundColor: 'rgba(9, 9, 11, 0.2)',
+      boxShadow: '0 4px 20px -5px rgba(0,0,0,0.1)',
       ease: 'power2.out',
       duration: 0.5
     })
@@ -73,7 +74,7 @@ export const Pricing = () => {
     const rect = badge.getBoundingClientRect()
     const x = e.clientX - rect.left - rect.width / 2
     const y = e.clientY - rect.top - rect.height / 2
-    
+
     gsap.to(badge, {
       rotateY: x * 0.1,
       rotateX: -y * 0.1,
@@ -101,63 +102,42 @@ export const Pricing = () => {
   return (
     <section id="pricing" className="w-full bg-black py-20 md:py-28 overflow-hidden border-t border-zinc-900/80">
       <div className="mx-auto max-w-7xl px-4 md:px-8">
-        
+
         <div className="text-center max-w-3xl mx-auto mb-16">
-          <h3 className="text-3xl font-extrabold text-white sm:text-4xl tracking-tight">
+          <span className="font-mono text-[9px] uppercase tracking-widest text-zinc-500 font-bold">
+            PRICING PLANS
+          </span>
+          <h3 className="text-3xl font-extrabold text-white sm:text-4xl tracking-tight mt-3">
             Start Free. Scale When Ready.
           </h3>
           <p className="mt-3 text-zinc-400 text-sm max-w-md mx-auto leading-relaxed font-sans">
-            Authorize up to 5 repositories for free. Upgrade to Pro for unlimited syncs, priority pipelines, and AI-powered log summaries.
+            Connect your Github repositories completely free and adjust your plan as your pipeline telemetry expands.
           </p>
-
-          <div className="mt-8 inline-flex items-center gap-2 rounded-full border border-zinc-900 bg-zinc-950/40 p-1">
-            <button
-              onClick={() => setBillingPeriod('monthly')}
-              className={`rounded-full px-4 py-1.5 font-mono text-[10px] font-bold uppercase tracking-wider transition-all duration-300 ${
-                billingPeriod === 'monthly'
-                  ? 'bg-zinc-100 text-black shadow-sm'
-                  : 'text-zinc-400 hover:text-white'
-              }`}
-            >
-              Monthly
-            </button>
-            <button
-              onClick={() => setBillingPeriod('yearly')}
-              className={`rounded-full px-4 py-1.5 font-mono text-[10px] font-bold uppercase tracking-wider transition-all duration-300 flex items-center gap-1.5 ${
-                billingPeriod === 'yearly'
-                  ? 'bg-zinc-100 text-black shadow-sm'
-                  : 'text-zinc-400 hover:text-white'
-              }`}
-            >
-              <span>Yearly</span>
-              <span className="bg-zinc-800 text-zinc-300 text-[8px] px-1.5 py-0.5 rounded font-mono font-bold tracking-normal normal-case">
-                Save 20%
-              </span>
-            </button>
-          </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto mb-28">
-          
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-6xl mx-auto mb-28">
+
+          {/* Free Card */}
           <div
             onMouseMove={handleMouseMove}
             onMouseLeave={handleMouseLeave}
             className="rounded-xl border border-zinc-900 bg-zinc-950/20 p-8 flex flex-col justify-between transition-colors duration-300 shadow-md group relative overflow-hidden"
+            style={{ willChange: 'transform' }}
           >
             <div>
               <div className="flex items-center justify-between mb-6">
                 <h4 className="font-mono text-xs font-bold uppercase tracking-wider text-zinc-400">
-                  Developer
+                  Free
                 </h4>
-                <span className="rounded border border-zinc-900 bg-zinc-950 px-2.5 py-0.5 font-mono text-[9px] uppercase text-zinc-550">
-                  Free Tier
+                <span className="rounded border border-blue-500/20 bg-blue-500/10 px-2.5 py-0.5 font-mono text-[9px] uppercase text-blue-400 font-bold">
+                  Hobby
                 </span>
               </div>
               <div className="flex items-baseline gap-1 mb-6">
                 <span className="text-4xl font-extrabold text-white font-sans">$0</span>
                 <span className="text-xs text-zinc-550 font-mono">/ forever</span>
               </div>
-              
+
               <hr className="border-zinc-900 my-6" />
 
               <ul className="space-y-3.5 font-sans text-xs text-zinc-400">
@@ -165,13 +145,13 @@ export const Pricing = () => {
                   <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" className="text-zinc-500 shrink-0">
                     <polyline points="20 6 9 17 4 12" />
                   </svg>
-                  <span>Up to 5 active repositories</span>
+                  <span>5 active repositories</span>
                 </li>
                 <li className="flex items-center gap-3">
                   <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" className="text-zinc-500 shrink-0">
                     <polyline points="20 6 9 17 4 12" />
                   </svg>
-                  <span>Real-time WebSocket log streams</span>
+                  <span>100 workflow runs / month</span>
                 </li>
                 <li className="flex items-center gap-3">
                   <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" className="text-zinc-500 shrink-0">
@@ -183,104 +163,145 @@ export const Pricing = () => {
                   <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" className="text-zinc-500 shrink-0">
                     <polyline points="20 6 9 17 4 12" />
                   </svg>
-                  <span>Standard processing queues</span>
-                </li>
-                <li className="flex items-center gap-3">
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" className="text-zinc-500 shrink-0">
-                    <polyline points="20 6 9 17 4 12" />
-                  </svg>
-                  <span>Individual workspace access</span>
+                  <span>Standard queue priority</span>
                 </li>
               </ul>
             </div>
 
             <div className="mt-8">
-              <a
-                href="/api/v1/auth/github/login"
+              <Link
+                href="/auth"
                 className="block w-full rounded border border-zinc-800 bg-zinc-950/60 hover:bg-zinc-900/60 text-center py-3 font-mono text-xs font-bold text-zinc-300 hover:text-white transition-all duration-300"
               >
-                Connect GitHub
-              </a>
+                Start for Free
+              </Link>
             </div>
           </div>
 
+          {/* Pro Card */}
           <div
             onMouseMove={handleMouseMove}
             onMouseLeave={handleMouseLeave}
             className="rounded-xl border border-zinc-800 bg-zinc-950/40 p-8 flex flex-col justify-between transition-colors duration-300 shadow-lg group relative overflow-hidden"
+            style={{ willChange: 'transform' }}
           >
-            <div className="absolute top-0 right-0 left-0 h-0.5 bg-gradient-to-r from-zinc-700 via-zinc-400 to-zinc-700"></div>
-            
             <div>
               <div className="flex items-center justify-between mb-6">
                 <h4 className="font-mono text-xs font-bold uppercase tracking-wider text-white">
-                  Team
+                  Pro
                 </h4>
-                <span className="rounded border border-zinc-700 bg-zinc-900 px-2.5 py-0.5 font-mono text-[9px] uppercase text-zinc-300 font-bold">
+                <span className="rounded border border-emerald-500/20 bg-emerald-500/10 px-2.5 py-0.5 font-mono text-[9px] uppercase text-emerald-400 font-bold">
                   Popular
                 </span>
               </div>
               <div className="flex items-baseline gap-1 mb-6">
-                <span className="text-4xl font-extrabold text-white font-sans">${proPrice}</span>
-                <span className="text-xs text-zinc-400 font-mono">{billingText}</span>
+                <span className="text-4xl font-extrabold text-white font-sans">$15</span>
+                <span className="text-xs text-zinc-400 font-mono">/ month</span>
               </div>
-              
-              <hr className="border-zinc-850 my-6" />
+
+              <hr className="border-zinc-855 my-6" />
 
               <ul className="space-y-3.5 font-sans text-xs text-zinc-300">
                 <li className="flex items-center gap-3">
                   <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" className="text-white shrink-0">
                     <polyline points="20 6 9 17 4 12" />
                   </svg>
-                  <span>Unlimited active repositories</span>
+                  <span>15 active repositories</span>
                 </li>
                 <li className="flex items-center gap-3">
                   <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" className="text-white shrink-0">
                     <polyline points="20 6 9 17 4 12" />
                   </svg>
-                  <span>High-priority worker queues</span>
+                  <span>1,000 workflow runs / month</span>
                 </li>
                 <li className="flex items-center gap-3">
                   <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" className="text-white shrink-0">
                     <polyline points="20 6 9 17 4 12" />
                   </svg>
-                  <span>30-day compressed log retention</span>
+                  <span>14-day compressed log retention</span>
                 </li>
                 <li className="flex items-center gap-3">
                   <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" className="text-white shrink-0">
                     <polyline points="20 6 9 17 4 12" />
                   </svg>
-                  <span className="font-bold text-white">AI-Powered failure summaries</span>
-                </li>
-                <li className="flex items-center gap-3">
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" className="text-white shrink-0">
-                    <polyline points="20 6 9 17 4 12" />
-                  </svg>
-                  <span>Team collaboration & workspaces</span>
-                </li>
-                <li className="flex items-center gap-3">
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" className="text-white shrink-0">
-                    <polyline points="20 6 9 17 4 12" />
-                  </svg>
-                  <span>Slack & Discord notification webhooks</span>
+                  <span className="font-bold text-white">High queue priority</span>
                 </li>
               </ul>
             </div>
 
             <div className="mt-8">
-              <a
-                href="/api/v1/auth/github/login"
+              <Link
+                href="/auth"
                 className="block w-full rounded bg-white hover:bg-zinc-200 text-center py-3 font-mono text-xs font-bold text-black transition-all duration-300 hover:scale-[1.01]"
               >
                 Upgrade to Pro
-              </a>
+              </Link>
+            </div>
+          </div>
+
+          {/* More Details Redirect Card */}
+          <div
+            onMouseMove={handleMouseMove}
+            onMouseLeave={handleMouseLeave}
+            className="rounded-xl border border-zinc-900 bg-zinc-950/20 p-8 flex flex-col justify-between transition-colors duration-300 shadow-md group relative overflow-hidden"
+            style={{ willChange: 'transform' }}
+          >
+            <div>
+              <div className="flex items-center justify-between mb-6">
+                <h4 className="font-mono text-xs font-bold uppercase tracking-wider text-zinc-400">
+                  Custom & Scale
+                </h4>
+                <span className="rounded border border-purple-500/20 bg-purple-500/10 px-2.5 py-0.5 font-mono text-[9px] uppercase text-purple-400 font-bold">
+                  Scale
+                </span>
+              </div>
+              <div className="flex items-baseline gap-1 mb-6">
+                <span className="text-2xl font-extrabold text-white font-sans">More Tiers</span>
+                <span className="text-xs text-zinc-550 font-mono">& options</span>
+              </div>
+
+              <hr className="border-zinc-900 my-6" />
+
+              <p className="text-[11px] text-zinc-400 leading-relaxed mb-4">
+                Looking for greater limits, team workspaces, alerts integration, or high-priority support? Explore our other tiers:
+              </p>
+
+              <ul className="space-y-3 font-sans text-xs text-zinc-400">
+                <li className="flex items-center gap-3">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" className="text-zinc-500 shrink-0">
+                    <polyline points="20 6 9 17 4 12" />
+                  </svg>
+                  <span><strong>Team ($49/mo)</strong>: Unlimited repos & webhooks</span>
+                </li>
+                <li className="flex items-center gap-3">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" className="text-zinc-500 shrink-0">
+                    <polyline points="20 6 9 17 4 12" />
+                  </svg>
+                  <span><strong>Enterprise</strong>: Custom SLA & auth logs</span>
+                </li>
+                <li className="flex items-center gap-3">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" className="text-zinc-500 shrink-0">
+                    <polyline points="20 6 9 17 4 12" />
+                  </svg>
+                  <span>Full capabilities comparison matrix</span>
+                </li>
+              </ul>
+            </div>
+
+            <div className="mt-8">
+              <Link
+                href="/pricing"
+                className="block w-full rounded border border-zinc-800 bg-zinc-950/60 hover:bg-zinc-900/60 text-center py-3 font-mono text-xs font-bold text-zinc-300 hover:text-white transition-all duration-300"
+              >
+                View Detailed Pricing
+              </Link>
             </div>
           </div>
 
         </div>
 
         <div ref={badgesRef} className="relative w-full max-w-4xl mx-auto py-16 px-4 flex flex-col items-center justify-center min-h-[400px]">
-          
+
           <div className="absolute inset-0 hidden md:block pointer-events-none">
             {techIcons.map((icon, idx) => (
               <div

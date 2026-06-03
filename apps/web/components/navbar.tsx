@@ -26,11 +26,10 @@ export const Navbar = () => {
   const showUser = mounted && isAuthenticated && user
 
   const leftRoutes = [
-    { label: 'Product', href: '/#features' },
-    { label: 'Developers', href: '/#architecture' },
-    { label: 'Solutions', href: '/#features' },
-    { label: 'Pricing', href: '/#pricing' },
-    { label: 'Company', href: '/#about' }
+    { label: 'Product', href: '/product' },
+    { label: 'Developers', href: '/developers' },
+    { label: 'Solutions', href: '/solutions' },
+    { label: 'Pricing', href: '/pricing' }
   ]
 
   return (
@@ -52,7 +51,7 @@ export const Navbar = () => {
 
       <div className="w-full bg-[#0a0a0c]/95 border-b border-zinc-900/60 backdrop-blur-md">
         <div className="mx-auto max-w-7xl px-4 md:px-8 h-16 flex items-center justify-between">
-          
+
           <div className="flex items-center gap-10">
             <Link href="/">
               <div className="flex items-center gap-2 group cursor-pointer">
