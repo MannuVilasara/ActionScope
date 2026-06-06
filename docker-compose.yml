@@ -10,7 +10,7 @@ services:
       - "5433:5432"
     volumes:
       - postgres_data:/var/lib/postgresql
-      
+
   redis:
     image: redis:latest
     restart: always
@@ -32,15 +32,14 @@ services:
     volumes:
       - minio_data:/data
     command: server /data --console-address ":9001"
-
-  asynqmon:
-    image: hibiken/asynqmon:latest
-    restart: always
-    ports:
-      - "8081:8080" # Maps asynqmon to localhost:8081
-    command: ["--redis-url=redis://redis:6379"]
-    depends_on:
-      - redis
+  # asynqmon:
+  #   image: hibiken/asynqmon:latest
+  #   restart: always
+  #   ports:
+  #     - "8081:8080" # Maps asynqmon to localhost:8081
+  #   command: ["--redis-url=redis://redis:6379"]
+  #   depends_on:
+  #     - redis
 
 volumes:
   postgres_data:
