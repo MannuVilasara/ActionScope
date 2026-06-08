@@ -2,7 +2,6 @@ package handlers
 
 import (
 	"api/internal/db"
-	"api/internal/helper"
 	"io"
 
 	"github.com/gin-gonic/gin"
@@ -45,9 +44,9 @@ func StreamAllWorkflowRuns() gin.HandlerFunc {
 		c.Header("Connection", "keep-alive")
 		c.Header("Transfer-Encoding", "chunked")
 
-		ch := helper.GlobalPubSub.Subscribe("runs")
-
-		defer helper.GlobalPubSub.Unsubscribe("runs", ch)
+		pubsub := db.RedisPubSubClient.Subscribe(c.Request.Context(), "runs")
+		defer pubsub.Close()
+		ch := pubsub.Channel()
 
 		c.Stream(func(w io.Writer) bool {
 			select {
@@ -55,7 +54,7 @@ func StreamAllWorkflowRuns() gin.HandlerFunc {
 				if !ok {
 					return false
 				}
-				c.SSEvent("message", string(msg))
+				c.SSEvent("message", string(msg.Payload))
 				return true
 
 			case <-c.Request.Context().Done():
