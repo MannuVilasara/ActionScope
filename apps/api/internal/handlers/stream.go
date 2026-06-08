@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"api/internal/db"
 	"api/internal/helper"
 	"io"
 
@@ -16,9 +17,10 @@ func StreamRunTelemetry() gin.HandlerFunc {
 		c.Header("Connection", "keep-alive")
 		c.Header("Transfer-Encoding", "chunked")
 
-		ch := helper.GlobalPubSub.Subscribe(runID)
+		pubsub := db.RedisPubSubClient.Subscribe(c.Request.Context(), runID)
+		defer pubsub.Close()
 
-		defer helper.GlobalPubSub.Unsubscribe(runID, ch)
+		ch := pubsub.Channel()
 
 		c.Stream(func(w io.Writer) bool {
 			select {
@@ -26,7 +28,7 @@ func StreamRunTelemetry() gin.HandlerFunc {
 				if !ok {
 					return false
 				}
-				c.SSEvent("message", string(msg))
+				c.SSEvent("message", string(msg.Payload))
 				return true
 
 			case <-c.Request.Context().Done():

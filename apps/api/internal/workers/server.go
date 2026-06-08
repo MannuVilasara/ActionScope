@@ -1,7 +1,7 @@
 package workers
 
 import (
-	"api/internal/helper"
+	"api/internal/db"
 	"api/internal/logger"
 	"api/internal/models"
 	"api/internal/repository"
@@ -82,8 +82,8 @@ func HandleWorkflowRunTask(ctx context.Context, t *asynq.Task) error {
 		"data": run,
 	})
 	if err == nil {
-		helper.GlobalPubSub.Publish(run.ID, eventPayload)
-		helper.GlobalPubSub.Publish("runs", eventPayload)
+		db.RedisPubSubClient.Publish(ctx, run.ID, string(eventPayload))
+		db.RedisPubSubClient.Publish(ctx, "runs", string(eventPayload))
 	}
 
 	logger.Info("Successfully saved workflow_run %d for repo %s", run.GithubRunID, repo.Name)
@@ -136,7 +136,7 @@ func HandleWorkflowJobTask(ctx context.Context, t *asynq.Task) error {
 		"data": job,
 	})
 	if err == nil {
-		helper.GlobalPubSub.Publish(parentRun.ID, eventPayload)
+		db.RedisPubSubClient.Publish(ctx, parentRun.ID, eventPayload)
 	}
 
 	logger.Info("Successfully saved workflow_job %d for run %s", job.GithubJobID, parentRun.Name)
