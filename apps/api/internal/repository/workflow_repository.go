@@ -28,13 +28,15 @@ func UpsertWorkflowRun(ctx context.Context, run *models.WorkflowRun) error {
 			duration_ms = EXCLUDED.duration_ms,
 			completed_at = EXCLUDED.completed_at,
 			updated_at = EXCLUDED.updated_at
+		RETURNING id
 	`
 
-	_, err := db.Pool.Exec(ctx, query,
+	
+	err := db.Pool.QueryRow(ctx, query,
 		run.ID, run.UserId, run.RepositoryID, run.GithubRunID, run.Name, run.Status, run.Conclusion,
 		run.Event, run.Actor, run.Branch, run.DurationMs, run.StartedAt, run.CompletedAt,
 		now, now,
-	)
+	).Scan(&run.ID)
 
 	if err != nil {
 		return fmt.Errorf("failed to upsert workflow run: %w", err)
@@ -62,13 +64,14 @@ func UpsertWorkflowJob(ctx context.Context, job *models.WorkflowJob) error {
 			completed_at = EXCLUDED.completed_at,
 			updated_at = EXCLUDED.updated_at,
 			steps = EXCLUDED.steps
+		RETURNING id
 	`
 
-	_, err := db.Pool.Exec(ctx, query,
+	err := db.Pool.QueryRow(ctx, query,
 		job.ID, job.RunID, job.GithubJobID, job.Name, job.Status, job.Conclusion,
 		job.RunnerName, job.DurationMs, job.StartedAt, job.CompletedAt,
 		now, now, job.Steps,
-	)
+	).Scan(&job.ID)
 
 	if err != nil {
 		return fmt.Errorf("failed to upsert workflow job: %w", err)
