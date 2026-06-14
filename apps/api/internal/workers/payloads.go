@@ -45,8 +45,21 @@ type GithubWorkflowJobPayload struct {
 	} `json:"workflow_job"`
 	Repository struct {
 		ID int64 `json:"id"`
+		Owner struct {
+			Login string `json:"login"`
+		} `json:"owner"`
+		Name string `json:"name"`
 	} `json:"repository"`
 	Installation struct {
 		ID int64 `json:"id"`
 	} `json:"installation"`
+}
+
+
+type PollJobStepsPayload struct {
+	Owner          string `json:"owner"`
+	Repo           string `json:"repo"`
+	JobId          int64  `json:"job_id"`
+	RunID          string `json:"run_id"`
+	InstallationID int64  `json:"installation_id"`
 }

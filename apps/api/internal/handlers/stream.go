@@ -2,7 +2,9 @@ package handlers
 
 import (
 	"api/internal/db"
+	"context"
 	"io"
+	"time"
 
 	"github.com/gin-gonic/gin"
 )
@@ -20,6 +22,23 @@ func StreamRunTelemetry() gin.HandlerFunc {
 		defer pubsub.Close()
 
 		ch := pubsub.Channel()
+
+
+		go func() {
+			ticker := time.NewTicker(5 * time.Second)
+			defer ticker.Stop()
+
+			for {
+				select {
+				case <-c.Request.Context().Done():
+					return 
+					
+				case <-ticker.C:
+					ctx := context.Background()
+					db.RedisPubSubClient.Set(ctx, "active_run:"+runID, "1", 10*time.Second)
+				}
+			}
+		}()
 
 		c.Stream(func(w io.Writer) bool {
 			select {

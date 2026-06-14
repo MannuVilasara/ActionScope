@@ -7,6 +7,7 @@ import (
 	"api/internal/repository"
 	"context"
 	"encoding/json"
+	"fmt"
 
 	"github.com/hibiken/asynq"
 )
@@ -27,6 +28,8 @@ func StartWorkerService(redisUrl string) {
 
 	mux.HandleFunc(TypeWorkflowRun, HandleWorkflowRunTask)
 	mux.HandleFunc(TypeWorkflowJob, HandleWorkflowJobTask)
+	mux.HandleFunc(TypePollJobSteps, HandlePollJobStepsTask)
+
 
 	if err := srv.Run(mux); err != nil {
 		logger.Fatal("Failed to start worker server %v", err)
@@ -130,6 +133,18 @@ func HandleWorkflowJobTask(ctx context.Context, t *asynq.Task) error {
 		logger.Error("Failed to upsert workflow job: %v", err)
 		return err
 	}
+	if payload.Action == "in_progress" {
+		pollPayload := PollJobStepsPayload{
+        Owner:          payload.Repository.Owner.Login, 
+        Repo:           payload.Repository.Name,
+        JobId:          payload.WorkflowJob.ID,
+        RunID:          parentRun.ID,
+        InstallationID: payload.Installation.ID,
+    }
+    b, _ := json.Marshal(pollPayload)
+    pollTask, _ := NewPollJobStepsTask(b)
+    db.AsynqClient.Enqueue(pollTask)
+	}
 
 	eventPayload, err := json.Marshal(map[string]interface{}{
 		"type": "job",
@@ -141,4 +156,26 @@ func HandleWorkflowJobTask(ctx context.Context, t *asynq.Task) error {
 
 	logger.Info("Successfully saved workflow_job %d for run %s", job.GithubJobID, parentRun.Name)
 	return nil
+}
+
+
+func HandlePollJobStepsTask(ctx context.Context, t *asynq.Task) error {
+    var payload PollJobStepsPayload
+    if err := json.Unmarshal(t.Payload(), &payload); err != nil {
+        return fmt.Errorf("failed to parse poll payload: %v", err)
+    }
+
+    activeKey := fmt.Sprintf("active_run:%s", payload.RunID) 
+    
+    active := db.RedisPubSubClient.Exists(ctx, activeKey).Val()
+    if active == 0 {
+        logger.Info("Run %s is not active, stopping polling", payload.RunID)
+        return nil
+    }
+    
+    logger.Info("Polling GitHub API for Job %d...", payload.JobId)
+    
+    // TODO: Call GitHub API
+    
+    return nil
 }
