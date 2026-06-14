@@ -1,0 +1,14 @@
+name: GitHub Actions Demo
+run-name: ${{ github.actor }} is testing out GitHub Actions 🚀
+on: 
+  workflow_dispatch:
+jobs:
+  Explore-GitHub-Actions:
+    runs-on: ubuntu-latest
+    steps:
+      - name: test 1 
+        run: echo "🎉 The job was automatically triggered by a ${{ github.event_name }} event."
+      - name: test 2
+        run: echo "🐧 This job is now running on a ${{ runner.os }} server hosted by GitHub!"
+      - name: test 3
+        run: echo "🔎 The name of your branch is ${{ github.ref }} and your repository is ${{ github.repository }}.
