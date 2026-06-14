@@ -54,11 +54,11 @@ export function WorkflowGraph({
       cols[d] = cols[d] ?? []
       cols[d].push(j)
     })
-    const maxRows = Math.max(...cols.map((c) => c?.length ?? 0))
-    const totalHeight = maxRows * NODE_H + (maxRows - 1) * ROW_GAP
+    const maxRows = cols.length > 0 ? Math.max(...cols.map((c) => c?.length ?? 0)) : 0
+    const totalHeight = maxRows > 0 ? maxRows * NODE_H + (maxRows - 1) * ROW_GAP : 0
     const positioned: Positioned[] = []
     cols.forEach((colJobs, col) => {
-      const colHeight = colJobs.length * NODE_H + (colJobs.length - 1) * ROW_GAP
+      const colHeight = colJobs.length > 0 ? colJobs.length * NODE_H + (colJobs.length - 1) * ROW_GAP : 0
       const offset = (totalHeight - colHeight) / 2
       colJobs.forEach((job, row) => {
         positioned.push({
@@ -70,7 +70,7 @@ export function WorkflowGraph({
       })
     })
     const byId = new Map(positioned.map((p) => [p.job.id, p]))
-    const width = PAD * 2 + cols.length * NODE_W + (cols.length - 1) * COL_GAP
+    const width = cols.length > 0 ? PAD * 2 + cols.length * NODE_W + (cols.length - 1) * COL_GAP : PAD * 2
     const height = PAD * 2 + totalHeight
     return { positioned, width, height, byId }
   }, [jobs])

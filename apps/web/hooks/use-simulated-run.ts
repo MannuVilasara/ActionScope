@@ -63,14 +63,23 @@ export function useSimulatedRun(runId: string): SimulatedRun {
           setLogCount(fetchedRun.status === 'queued' ? 0 : fetchedRun.status === 'running' ? 14 : baseLogLines.length)
         }
         if (data.jobs && data.jobs.length > 0) {
-          const formattedJobs: Job[] = data.jobs.map((job: any) => ({
-            id: job.id,
-            name: job.name,
-            status: mapGithubStatus(job.status, job.conclusion),
-            durationSec: job.duration_ms ? Math.round(job.duration_ms / 1000) : 0,
-            dependsOn: job.depends_on || [],
-            steps: job.steps ? (typeof job.steps === 'string' ? JSON.parse(job.steps) : job.steps) : []
-          }))
+          const formattedJobs: Job[] = data.jobs.map((job: any) => {
+            const rawSteps = job.steps ? (typeof job.steps === 'string' ? JSON.parse(job.steps) : job.steps) : []
+            return {
+              id: job.id,
+              name: job.name,
+              status: mapGithubStatus(job.status, job.conclusion),
+              durationSec: job.duration_ms ? Math.round(job.duration_ms / 1000) : 0,
+              dependsOn: job.depends_on || [],
+              steps: rawSteps.map((step: any) => ({
+                name: step.name,
+                status: mapGithubStatus(step.status, step.conclusion),
+                durationSec: step.completed_at && step.started_at 
+                  ? Math.round((new Date(step.completed_at).getTime() - new Date(step.started_at).getTime()) / 1000)
+                  : 0
+              }))
+            }
+          })
           setJobs(formattedJobs)
         } else {
           setJobs([])
@@ -104,11 +113,23 @@ export function useSimulatedRun(runId: string): SimulatedRun {
           setJobs((currentJobs) => {
             return currentJobs.map((j) => {
               if (j.id === jobUpdate.id || j.name === jobUpdate.name) {
+                let updatedSteps = j.steps
+                if (jobUpdate.steps) {
+                  const rawSteps = typeof jobUpdate.steps === 'string' ? JSON.parse(jobUpdate.steps) : jobUpdate.steps
+                  updatedSteps = rawSteps.map((step: any) => ({
+                    name: step.name,
+                    status: mapGithubStatus(step.status, step.conclusion),
+                    durationSec: step.completed_at && step.started_at 
+                      ? Math.round((new Date(step.completed_at).getTime() - new Date(step.started_at).getTime()) / 1000)
+                      : 0
+                  }))
+                }
+
                 return {
                   ...j,
                   status: mapGithubStatus(jobUpdate.status, jobUpdate.conclusion),
                   durationSec: jobUpdate.duration_ms ? Math.round(jobUpdate.duration_ms / 1000) : j.durationSec,
-                  steps: jobUpdate.steps ? (typeof jobUpdate.steps === 'string' ? JSON.parse(jobUpdate.steps) : jobUpdate.steps) : j.steps
+                  steps: updatedSteps
                 }
               }
               return j
