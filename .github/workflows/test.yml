@@ -9,15 +9,15 @@ jobs:
       - name: Initialize Environment
         run: |
           echo "🎉 The job was automatically triggered by a ${{ github.event_name }} event."
-          sleep 2
+          sleep 10
       - name: System Checks
         run: |
           echo "🐧 This job is now running on a ${{ runner.os }} server hosted by GitHub!"
-          sleep 4
+          sleep 20
       - name: Verify Repository
         run: |
           echo "🔎 The name of your branch is ${{ github.ref }} and your repository is ${{ github.repository }}"
-          sleep 3
+          sleep 30
       - name: Concluding
         run: echo "Done with exploring!"
 
