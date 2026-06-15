@@ -29,7 +29,6 @@ export function useSimulatedRun(runId: string): SimulatedRun {
 
   useEffect(() => {
     const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:8080'
-    setLoading(true)
 
     fetch(`${baseUrl}/api/v1/runs/${runId}`, { credentials: 'include' })
       .then((res) => {
