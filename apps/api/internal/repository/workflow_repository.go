@@ -178,3 +178,24 @@ func GetWorkflowJobsByRunID(ctx context.Context, runID string) ([]models.Workflo
 	}
 	return jobs, nil
 }
+
+func GetWorkflowJobByGithubID(ctx context.Context, githubJobID int64) (*models.WorkflowJob, error) {
+	query := `
+		SELECT id, run_id, github_job_id, name, status, conclusion, runner_name, duration_ms, started_at, completed_at, created_at, updated_at, steps
+		FROM workflow_jobs
+		WHERE github_job_id = $1
+	`
+	var job models.WorkflowJob
+	err := db.Pool.QueryRow(ctx, query, githubJobID).Scan(
+		&job.ID, &job.RunID, &job.GithubJobID, &job.Name, &job.Status, &job.Conclusion,
+		&job.RunnerName, &job.DurationMs, &job.StartedAt, &job.CompletedAt,
+		&job.CreatedAt, &job.UpdatedAt, &job.Steps,
+	)
+	if err != nil {
+		if err.Error() == "no rows in result set" {
+			return nil, nil
+		}
+		return nil, fmt.Errorf("failed to get workflow job: %w", err)
+	}
+	return &job, nil
+}

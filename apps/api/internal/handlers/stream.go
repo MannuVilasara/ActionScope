@@ -25,6 +25,9 @@ func StreamRunTelemetry() gin.HandlerFunc {
 
 
 		go func() {
+			ctx := context.Background()
+			db.RedisPubSubClient.Set(ctx, "active_run:"+runID, "1", 10*time.Second)
+
 			ticker := time.NewTicker(5 * time.Second)
 			defer ticker.Stop()
 

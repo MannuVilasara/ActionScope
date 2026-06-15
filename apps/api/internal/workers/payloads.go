@@ -63,3 +63,15 @@ type PollJobStepsPayload struct {
 	RunID          string `json:"run_id"`
 	InstallationID int64  `json:"installation_id"`
 }
+
+type GithubWorkflowJobResponse struct {
+    ID          int64           `json:"id"`
+    Name        string          `json:"name"`
+    Status      string          `json:"status"`
+    Conclusion  *string         `json:"conclusion"`
+    RunnerName  *string         `json:"runner_name"`
+    StartedAt   *time.Time      `json:"started_at"`
+    CompletedAt *time.Time      `json:"completed_at"`
+    Steps       json.RawMessage `json:"steps"`
+}
+	

@@ -30,7 +30,7 @@ export function useSimulatedRun(runId: string): SimulatedRun {
   useEffect(() => {
     const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:8080'
     setLoading(true)
-    
+
     fetch(`${baseUrl}/api/v1/runs/${runId}`, { credentials: 'include' })
       .then((res) => {
         if (res.ok) return res.json()
@@ -74,7 +74,7 @@ export function useSimulatedRun(runId: string): SimulatedRun {
               steps: rawSteps.map((step: any) => ({
                 name: step.name,
                 status: mapGithubStatus(step.status, step.conclusion),
-                durationSec: step.completed_at && step.started_at 
+                durationSec: step.completed_at && step.started_at
                   ? Math.round((new Date(step.completed_at).getTime() - new Date(step.started_at).getTime()) / 1000)
                   : 0
               }))
@@ -111,25 +111,42 @@ export function useSimulatedRun(runId: string): SimulatedRun {
         } else if (payload.type === 'job') {
           const jobUpdate = payload.data
           setJobs((currentJobs) => {
+            const exists = currentJobs.some((j) => j.id === jobUpdate.id || j.name === jobUpdate.name)
+
+            let updatedSteps: { name: any; status: RunStatus; durationSec: number }[] = []
+            if (jobUpdate.steps) {
+              const rawSteps = typeof jobUpdate.steps === 'string' ? JSON.parse(jobUpdate.steps) : jobUpdate.steps
+              if (Array.isArray(rawSteps)) {
+                updatedSteps = rawSteps.map((step: any) => ({
+                  name: step.name,
+                  status: mapGithubStatus(step.status, step.conclusion),
+                  durationSec: step.completed_at && step.started_at
+                    ? Math.round((new Date(step.completed_at).getTime() - new Date(step.started_at).getTime()) / 1000)
+                    : 0
+                }))
+              }
+            }
+
+            const mappedJob: Job = {
+              id: jobUpdate.id || jobUpdate.github_job_id,
+              name: jobUpdate.name,
+              status: mapGithubStatus(jobUpdate.status, jobUpdate.conclusion),
+              durationSec: jobUpdate.duration_ms ? Math.round(jobUpdate.duration_ms / 1000) : 0,
+              dependsOn: jobUpdate.depends_on || [],
+              steps: updatedSteps
+            }
+
+            if (!exists) {
+              return [...currentJobs, mappedJob]
+            }
+
             return currentJobs.map((j) => {
               if (j.id === jobUpdate.id || j.name === jobUpdate.name) {
-                let updatedSteps = j.steps
-                if (jobUpdate.steps) {
-                  const rawSteps = typeof jobUpdate.steps === 'string' ? JSON.parse(jobUpdate.steps) : jobUpdate.steps
-                  updatedSteps = rawSteps.map((step: any) => ({
-                    name: step.name,
-                    status: mapGithubStatus(step.status, step.conclusion),
-                    durationSec: step.completed_at && step.started_at 
-                      ? Math.round((new Date(step.completed_at).getTime() - new Date(step.started_at).getTime()) / 1000)
-                      : 0
-                  }))
-                }
-
                 return {
                   ...j,
-                  status: mapGithubStatus(jobUpdate.status, jobUpdate.conclusion),
-                  durationSec: jobUpdate.duration_ms ? Math.round(jobUpdate.duration_ms / 1000) : j.durationSec,
-                  steps: updatedSteps
+                  status: mappedJob.status,
+                  durationSec: mappedJob.durationSec || j.durationSec,
+                  steps: mappedJob.steps.length > 0 ? mappedJob.steps : j.steps
                 }
               }
               return j
