@@ -1,7 +1,7 @@
 package models
 
-const UNLIMITED = -1
-const CUSTOM_PRICING = -1
+const UNLIMITED = -1      //nolint:revive
+const CUSTOM_PRICING = -1 //nolint:revive
 
 type PlanLimits struct {
 	MaxRepositories      int

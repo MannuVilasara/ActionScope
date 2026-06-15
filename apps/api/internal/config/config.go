@@ -5,6 +5,7 @@ import (
 	"os"
 	"strconv"
 
+	// NOTE: autoload loads .env file
 	_ "github.com/joho/godotenv/autoload"
 )
 
@@ -15,7 +16,7 @@ type Config struct {
 	GitHubClientSecret    string
 	GithubRedirectURI     string
 	JWTSecret             string
-	GithubAppId           int64
+	GithubAppID           int64
 	GithubAppKey          string
 	RateLimitGeneralRPM   int
 	RateLimitGeneralBurst int
@@ -59,11 +60,11 @@ func Load() *Config {
 		logger.Fatal("JWT_SECRET is not set")
 	}
 
-	githubAppIdStr := os.Getenv("GITHUB_APP_ID")
-	if githubAppIdStr == "" {
+	githubAppIDStr := os.Getenv("GITHUB_APP_ID")
+	if githubAppIDStr == "" {
 		logger.Fatal("GITHUB_APP_ID is not set")
 	}
-	githubAppId, err := strconv.ParseInt(githubAppIdStr, 10, 64)
+	githubAppID, err := strconv.ParseInt(githubAppIDStr, 10, 64)
 	if err != nil {
 		logger.Fatal("GITHUB_APP_ID is not a valid integer")
 	}
@@ -114,10 +115,10 @@ func Load() *Config {
 		logger.Fatal("GITHUB_WEBHOOK_SECRET is not set")
 	}
 
-	redisUrl := os.Getenv("REDIS_URL")
-	if redisUrl == "" {
+	redisURL := os.Getenv("REDIS_URL")
+	if redisURL == "" {
 		logger.Warn("RedisUrl wasn't set. using default")
-		redisUrl = "redis://localhost:6379"
+		redisURL = "redis://localhost:6379"
 	}
 
 	frontendURL := os.Getenv("FRONTEND_URL")
@@ -132,7 +133,7 @@ func Load() *Config {
 		GitHubClientSecret:    githubClientSecret,
 		GithubRedirectURI:     githubRedirectURI,
 		JWTSecret:             jwtSecret,
-		GithubAppId:           githubAppId,
+		GithubAppID:           githubAppID,
 		GithubAppKey:          githubAppKey,
 		RateLimitGeneralRPM:   rateLimitGeneralRPM,
 		RateLimitGeneralBurst: rateLimitGeneralBurst,
@@ -141,7 +142,7 @@ func Load() *Config {
 		RateLimitAuthRPM:      rateLimitAuthRPM,
 		RateLimitAuthBurst:    rateLimitAuthBurst,
 		GithubWebhookSecret:   githubWebhookSecret,
-		RedisURL:              redisUrl,
+		RedisURL:              redisURL,
 		FrontendURL:           frontendURL,
 	}
 }

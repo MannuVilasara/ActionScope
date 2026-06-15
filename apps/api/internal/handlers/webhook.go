@@ -3,14 +3,10 @@ package handlers
 import (
 	"api/internal/config"
 	"api/internal/db"
-	"api/internal/models"
 	"api/internal/repository"
 	"api/internal/workers"
-	"context"
 	"encoding/json"
-	"fmt"
 	"net/http"
-	"time"
 
 	"api/internal/logger"
 
@@ -23,25 +19,25 @@ type githubWebhookPayload struct {
 	} `json:"installation"`
 }
 
-func hasLimitReached(ctx context.Context, user *models.User) (bool, error) {
-	limits := models.GetPlanLimits(user.Plan)
-	if limits.MaxWorkflowsPerMonth == models.UNLIMITED {
-		return false, nil
-	}
+// func hasLimitReached(ctx context.Context, user *models.User) (bool, error) {
+// 	limits := models.GetPlanLimits(user.Plan)
+// 	if limits.MaxWorkflowsPerMonth == models.UNLIMITED {
+// 		return false, nil
+// 	}
 
-	currentMonth := time.Now().Format("2006-01")
-	usage, err := repository.IncrementWorkflowUsage(ctx, user.ID, currentMonth)
-	if err != nil {
-		return false, fmt.Errorf("failed to increment user usage: %w", err)
-	}
+// 	currentMonth := time.Now().Format("2006-01")
+// 	usage, err := repository.IncrementWorkflowUsage(ctx, user.ID, currentMonth)
+// 	if err != nil {
+// 		return false, fmt.Errorf("failed to increment user usage: %w", err)
+// 	}
 
-	if usage > limits.MaxWorkflowsPerMonth {
-		return true, nil
-	}
-	return false, nil
-}
+// 	if usage > limits.MaxWorkflowsPerMonth {
+// 		return true, nil
+// 	}
+// 	return false, nil
+// }
 
-func HandleGithubWebhook(cfg *config.Config) gin.HandlerFunc {
+func HandleGithubWebhook(_ *config.Config) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		githubEvent := c.Request.Header.Get("X-GitHub-Event")
 
@@ -53,7 +49,7 @@ func HandleGithubWebhook(cfg *config.Config) gin.HandlerFunc {
 				"error": "failed to parse the body",
 			})
 		}
-		json.Unmarshal(rawBody, &payload)
+		_ = json.Unmarshal(rawBody, &payload)
 
 		user, err := repository.GetUserByInstallationID(c.Request.Context(), &payload.Installation.ID)
 		if err != nil {

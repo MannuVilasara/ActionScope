@@ -32,9 +32,8 @@ func UpsertWorkflowRun(ctx context.Context, run *models.WorkflowRun) error {
 		RETURNING id
 	`
 
-	
 	err := db.Pool.QueryRow(ctx, query,
-		run.ID, run.UserId, run.RepositoryID, run.GithubRunID, run.Name, run.Status, run.Conclusion,
+		run.ID, run.UserID, run.RepositoryID, run.GithubRunID, run.Name, run.Status, run.Conclusion,
 		run.Event, run.Actor, run.Branch, run.DurationMs, run.StartedAt, run.CompletedAt,
 		now, now, run.WorkflowGraph,
 	).Scan(&run.ID)
@@ -90,7 +89,7 @@ func GetWorkflowRunByGithubID(ctx context.Context, githubRunID int64) (*models.W
 	`
 	var run models.WorkflowRun
 	err := db.Pool.QueryRow(ctx, query, githubRunID).Scan(
-		&run.ID, &run.UserId, &run.RepositoryID, &run.GithubRunID, &run.Name, &run.Status, &run.Conclusion,
+		&run.ID, &run.UserID, &run.RepositoryID, &run.GithubRunID, &run.Name, &run.Status, &run.Conclusion,
 		&run.Event, &run.Actor, &run.Branch, &run.DurationMs, &run.StartedAt, &run.CompletedAt,
 		&run.CreatedAt, &run.UpdatedAt, &run.RepoName, &run.WorkflowGraph,
 	)
@@ -103,7 +102,7 @@ func GetWorkflowRunByGithubID(ctx context.Context, githubRunID int64) (*models.W
 	return &run, nil
 }
 
-func GetWorkflowRunsByUserId(ctx context.Context, userID string) ([]models.WorkflowRun, error) {
+func GetWorkflowRunsByUserID(ctx context.Context, userID string) ([]models.WorkflowRun, error) {
 	query := `
 		SELECT r.id, r.user_id, r.repository_id, r.github_run_id, r.name, r.status, r.conclusion, r.event, r.actor, r.branch, r.duration_ms, r.started_at, r.completed_at, r.created_at, r.updated_at, repo.name AS repo_name, r.workflow_graph
 		FROM workflow_runs r
@@ -121,7 +120,7 @@ func GetWorkflowRunsByUserId(ctx context.Context, userID string) ([]models.Workf
 	for rows.Next() {
 		var run models.WorkflowRun
 		err := rows.Scan(
-			&run.ID, &run.UserId, &run.RepositoryID, &run.GithubRunID, &run.Name, &run.Status, &run.Conclusion, &run.Event, &run.Actor, &run.Branch, &run.DurationMs, &run.StartedAt, &run.CompletedAt, &run.CreatedAt, &run.UpdatedAt, &run.RepoName, &run.WorkflowGraph,
+			&run.ID, &run.UserID, &run.RepositoryID, &run.GithubRunID, &run.Name, &run.Status, &run.Conclusion, &run.Event, &run.Actor, &run.Branch, &run.DurationMs, &run.StartedAt, &run.CompletedAt, &run.CreatedAt, &run.UpdatedAt, &run.RepoName, &run.WorkflowGraph,
 		)
 		if err != nil {
 			return nil, err
@@ -140,7 +139,7 @@ func GetWorkflowRunByID(ctx context.Context, runID string) (*models.WorkflowRun,
 	`
 	var run models.WorkflowRun
 	err := db.Pool.QueryRow(ctx, query, runID).Scan(
-		&run.ID, &run.UserId, &run.RepositoryID, &run.GithubRunID, &run.Name, &run.Status, &run.Conclusion,
+		&run.ID, &run.UserID, &run.RepositoryID, &run.GithubRunID, &run.Name, &run.Status, &run.Conclusion,
 		&run.Event, &run.Actor, &run.Branch, &run.DurationMs, &run.StartedAt, &run.CompletedAt,
 		&run.CreatedAt, &run.UpdatedAt, &run.RepoName, &run.WorkflowGraph,
 	)

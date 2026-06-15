@@ -26,7 +26,7 @@ func GenerateToken(userID string, secret string) (string, error) {
 }
 
 func ValidateAndDecode(token string, secret string) (string, error) {
-	decoded, err := jwt.Parse(token, func(t *jwt.Token) (any, error) {
+	decoded, err := jwt.Parse(token, func(_ *jwt.Token) (any, error) {
 		return []byte(secret), nil
 	}, jwt.WithValidMethods([]string{jwt.SigningMethodHS256.Alg()}))
 

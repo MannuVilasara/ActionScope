@@ -20,7 +20,7 @@ func ListWorkflowRuns() gin.HandlerFunc {
 			c.JSON(http.StatusBadRequest, gin.H{"error": "invalid user ID"})
 			return
 		}
-		runs, err := repository.GetWorkflowRunsByUserId(c.Request.Context(), userID)
+		runs, err := repository.GetWorkflowRunsByUserID(c.Request.Context(), userID)
 		if err != nil {
 			c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to retrieve workflow runs"})
 			return

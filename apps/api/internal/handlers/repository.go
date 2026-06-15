@@ -12,9 +12,9 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-type installationTokenResponse struct {
-	Token string `json:"token"`
-}
+// type installationTokenResponse struct {
+// 	Token string `json:"token"`
+// }
 
 type githubRepo struct {
 	ID          int64   `json:"id"`
@@ -43,7 +43,7 @@ func SyncRepositories(cfg *config.Config) gin.HandlerFunc {
 			return
 		}
 
-		appJWT, err := helper.GenerateGithubAppJWT(cfg.GithubAppId, cfg.GithubAppKey)
+		appJWT, err := helper.GenerateGithubAppJWT(cfg.GithubAppID, cfg.GithubAppKey)
 		if err != nil {
 			c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to generate github app jwt"})
 			return
@@ -75,13 +75,13 @@ func SyncRepositories(cfg *config.Config) gin.HandlerFunc {
 		var reposToUpsert []*models.Repository
 		for _, r := range repos {
 			reposToUpsert = append(reposToUpsert, &models.Repository{
-				GithubRepoId: r.ID,
+				GithubRepoID: r.ID,
 				UserID:       dbUser.ID,
 				Name:         r.Name,
 				FullName:     r.FullName,
 				Description:  r.Description,
 				IsPrivate:    r.Private,
-				Url:          r.HTMLURL,
+				URL:          r.HTMLURL,
 			})
 		}
 

@@ -29,13 +29,13 @@ func UpsertRepository(ctx context.Context, repo *models.Repository) error {
 
 	_, err := db.Pool.Exec(ctx, query,
 		newID,
-		repo.GithubRepoId,
+		repo.GithubRepoID,
 		repo.UserID,
 		repo.Name,
 		repo.FullName,
 		repo.Description,
 		repo.IsPrivate,
-		repo.Url,
+		repo.URL,
 		now,
 	)
 	if err != nil {
@@ -69,13 +69,13 @@ func BulkUpsertRepositories(ctx context.Context, repos []*models.Repository) err
 		newID := uuid.New().String()
 		batch.Queue(query,
 			newID,
-			repo.GithubRepoId,
+			repo.GithubRepoID,
 			repo.UserID,
 			repo.Name,
 			repo.FullName,
 			repo.Description,
 			repo.IsPrivate,
-			repo.Url,
+			repo.URL,
 			now,
 		)
 	}
@@ -111,13 +111,13 @@ func GetRepositoriesByUserID(ctx context.Context, userID string) ([]*models.Repo
 		var repo models.Repository
 		err := rows.Scan(
 			&repo.ID,
-			&repo.GithubRepoId,
+			&repo.GithubRepoID,
 			&repo.UserID,
 			&repo.Name,
 			&repo.FullName,
 			&repo.Description,
 			&repo.IsPrivate,
-			&repo.Url,
+			&repo.URL,
 			&repo.SyncedAt,
 		)
 		if err != nil {

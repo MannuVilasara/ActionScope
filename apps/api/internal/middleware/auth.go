@@ -24,14 +24,14 @@ func Authenticate(cfg *config.Config) gin.HandlerFunc {
 			})
 			return
 		}
-		userId, err := helper.ValidateAndDecode(token, cfg.JWTSecret)
+		userID, err := helper.ValidateAndDecode(token, cfg.JWTSecret)
 		if err != nil {
 			c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{
 				"error": "Unauthorized",
 			})
 			return
 		}
-		dbUser, err := repository.GetUserByID(c.Request.Context(), userId)
+		dbUser, err := repository.GetUserByID(c.Request.Context(), userID)
 		if err != nil {
 			c.AbortWithStatusJSON(http.StatusInternalServerError, gin.H{
 				"error": "Internal server error",
@@ -39,7 +39,7 @@ func Authenticate(cfg *config.Config) gin.HandlerFunc {
 			return
 		}
 
-		c.Set("user_id", userId)
+		c.Set("user_id", userID)
 		c.Set("user", dbUser)
 
 		c.Next()

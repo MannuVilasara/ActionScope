@@ -19,13 +19,13 @@ func GetRepositoryByGithubID(ctx context.Context, githubRepoID int64) (*models.R
 	var repo models.Repository
 	err := db.Pool.QueryRow(ctx, query, githubRepoID).Scan(
 		&repo.ID,
-		&repo.GithubRepoId,
+		&repo.GithubRepoID,
 		&repo.UserID,
 		&repo.Name,
 		&repo.FullName,
 		&repo.Description,
 		&repo.IsPrivate,
-		&repo.Url,
+		&repo.URL,
 		&repo.SyncedAt,
 	)
 	if err != nil {

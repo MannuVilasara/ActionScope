@@ -23,7 +23,6 @@ func StreamRunTelemetry() gin.HandlerFunc {
 
 		ch := pubsub.Channel()
 
-
 		go func() {
 			ctx := context.Background()
 			db.RedisPubSubClient.Set(ctx, "active_run:"+runID, "1", 10*time.Second)
@@ -34,8 +33,8 @@ func StreamRunTelemetry() gin.HandlerFunc {
 			for {
 				select {
 				case <-c.Request.Context().Done():
-					return 
-					
+					return
+
 				case <-ticker.C:
 					ctx := context.Background()
 					db.RedisPubSubClient.Set(ctx, "active_run:"+runID, "1", 10*time.Second)
@@ -43,7 +42,7 @@ func StreamRunTelemetry() gin.HandlerFunc {
 			}
 		}()
 
-		c.Stream(func(w io.Writer) bool {
+		c.Stream(func(_ io.Writer) bool {
 			select {
 			case msg, ok := <-ch:
 				if !ok {
@@ -70,7 +69,7 @@ func StreamAllWorkflowRuns() gin.HandlerFunc {
 		defer pubsub.Close()
 		ch := pubsub.Channel()
 
-		c.Stream(func(w io.Writer) bool {
+		c.Stream(func(_ io.Writer) bool {
 			select {
 			case msg, ok := <-ch:
 				if !ok {

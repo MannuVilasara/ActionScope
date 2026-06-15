@@ -17,9 +17,9 @@ import (
 	"github.com/hibiken/asynq"
 )
 
-func StartWorkerService(redisUrl string) {
+func StartWorkerService(redisURL string) {
 
-	opt, err := asynq.ParseRedisURI(redisUrl)
+	opt, err := asynq.ParseRedisURI(redisURL)
 	if err != nil {
 		logger.Fatal("Failed to parse Redis URL: %v", err)
 	}
@@ -34,7 +34,6 @@ func StartWorkerService(redisUrl string) {
 	mux.HandleFunc(TypeWorkflowRun, HandleWorkflowRunTask)
 	mux.HandleFunc(TypeWorkflowJob, HandleWorkflowJobTask)
 	mux.HandleFunc(TypePollJobSteps, HandlePollJobStepsTask)
-
 
 	if err := srv.Run(mux); err != nil {
 		logger.Fatal("Failed to start worker server %v", err)
@@ -64,14 +63,14 @@ func HandleWorkflowRunTask(ctx context.Context, t *asynq.Task) error {
 		durationMs = &dur
 	}
 
-    existingRun, _ := repository.GetWorkflowRunByGithubID(ctx, payload.WorkflowRun.ID)
+	existingRun, _ := repository.GetWorkflowRunByGithubID(ctx, payload.WorkflowRun.ID)
 
 	var workflowGraphJSON []byte
-    if existingRun != nil && len(existingRun.WorkflowGraph) > 0 {
-        workflowGraphJSON = existingRun.WorkflowGraph
-    } else if payload.Action == "requested" || payload.Action == "in_progress" || payload.Action == "completed" {
+	if existingRun != nil && len(existingRun.WorkflowGraph) > 0 {
+		workflowGraphJSON = existingRun.WorkflowGraph
+	} else if payload.Action == "requested" || payload.Action == "in_progress" || payload.Action == "completed" {
 		cfg := config.Load()
-		appJWT, err := helper.GenerateGithubAppJWT(cfg.GithubAppId, cfg.GithubAppKey)
+		appJWT, err := helper.GenerateGithubAppJWT(cfg.GithubAppID, cfg.GithubAppKey)
 		if err == nil {
 			token, err := helper.GetInstallationAccessToken(appJWT, payload.Installation.ID)
 			if err == nil {
@@ -92,19 +91,19 @@ func HandleWorkflowRunTask(ctx context.Context, t *asynq.Task) error {
 	}
 
 	run := &models.WorkflowRun{
-		RepositoryID: repo.ID,
-		UserId:       repo.UserID,
-		GithubRunID:  payload.WorkflowRun.ID,
-		Name:         payload.WorkflowRun.Name,
-		Status:       payload.WorkflowRun.Status,
-		Conclusion:   payload.WorkflowRun.Conclusion,
-		Event:        payload.WorkflowRun.Event,
-		Actor:        payload.WorkflowRun.Actor.Login,
-		Branch:       payload.WorkflowRun.HeadBranch,
-		DurationMs:   durationMs,
-		StartedAt:    &payload.WorkflowRun.CreatedAt,
-		CompletedAt:  &payload.WorkflowRun.UpdatedAt,
-		RepoName:     repo.Name,
+		RepositoryID:  repo.ID,
+		UserID:        repo.UserID,
+		GithubRunID:   payload.WorkflowRun.ID,
+		Name:          payload.WorkflowRun.Name,
+		Status:        payload.WorkflowRun.Status,
+		Conclusion:    payload.WorkflowRun.Conclusion,
+		Event:         payload.WorkflowRun.Event,
+		Actor:         payload.WorkflowRun.Actor.Login,
+		Branch:        payload.WorkflowRun.HeadBranch,
+		DurationMs:    durationMs,
+		StartedAt:     &payload.WorkflowRun.CreatedAt,
+		CompletedAt:   &payload.WorkflowRun.UpdatedAt,
+		RepoName:      repo.Name,
 		WorkflowGraph: workflowGraphJSON,
 	}
 
@@ -160,20 +159,20 @@ func HandleWorkflowJobTask(ctx context.Context, t *asynq.Task) error {
 					break
 				}
 			}
-			
+
 			if len(needsKeys) > 0 {
-				var dependentJobIds []string
+				var dependentJobIDs []string
 				jobs, _ := repository.GetWorkflowJobsByRunID(ctx, parentRun.ID)
 				for _, needKey := range needsKeys {
 					for _, existingJob := range jobs {
 						if existingJob.Name == needKey {
-							dependentJobIds = append(dependentJobIds, existingJob.ID)
+							dependentJobIDs = append(dependentJobIDs, existingJob.ID)
 							break
 						}
 					}
 				}
-				if len(dependentJobIds) > 0 {
-					dependsOnJSON, _ = json.Marshal(dependentJobIds)
+				if len(dependentJobIDs) > 0 {
+					dependsOnJSON, _ = json.Marshal(dependentJobIDs)
 				}
 			}
 		}
@@ -199,15 +198,19 @@ func HandleWorkflowJobTask(ctx context.Context, t *asynq.Task) error {
 	}
 	if payload.Action == "in_progress" {
 		pollPayload := PollJobStepsPayload{
-        Owner:          payload.Repository.Owner.Login, 
-        Repo:           payload.Repository.Name,
-        JobId:          payload.WorkflowJob.ID,
-        RunID:          parentRun.ID,
-        InstallationID: payload.Installation.ID,
-    }
-    b, _ := json.Marshal(pollPayload)
-    pollTask, _ := NewPollJobStepsTask(b)
-    db.AsynqClient.Enqueue(pollTask)
+			Owner:          payload.Repository.Owner.Login,
+			Repo:           payload.Repository.Name,
+			JobID:          payload.WorkflowJob.ID,
+			RunID:          parentRun.ID,
+			InstallationID: payload.Installation.ID,
+		}
+		b, _ := json.Marshal(pollPayload)
+		pollTask, _ := NewPollJobStepsTask(b)
+		_, err := db.AsynqClient.Enqueue(pollTask)
+		if err != nil {
+			logger.Error("Failed to enqueue poll task: %v", err)
+			return err
+		}
 	}
 
 	eventPayload, err := json.Marshal(map[string]interface{}{
@@ -222,60 +225,59 @@ func HandleWorkflowJobTask(ctx context.Context, t *asynq.Task) error {
 	return nil
 }
 
-
 func HandlePollJobStepsTask(ctx context.Context, t *asynq.Task) error {
-    var payload PollJobStepsPayload
-    if err := json.Unmarshal(t.Payload(), &payload); err != nil {
-        return fmt.Errorf("failed to parse poll payload: %v", err)
-    }
+	var payload PollJobStepsPayload
+	if err := json.Unmarshal(t.Payload(), &payload); err != nil {
+		return fmt.Errorf("failed to parse poll payload: %v", err)
+	}
 
-    activeKey := fmt.Sprintf("active_run:%s", payload.RunID) 
-    
-    active := db.RedisPubSubClient.Exists(ctx, activeKey).Val()
-    if active == 0 {
-        job, err := repository.GetWorkflowJobByGithubID(ctx, payload.JobId)
-        if err == nil && job != nil && job.Status == "completed" {
-            logger.Info("Job %d is COMPLETED via webhook! Poller dying.", payload.JobId)
-            return nil
-        }
-        logger.Info("Run %s is not active, skipping API and checking again in 4s", payload.RunID)
-        db.AsynqClient.Enqueue(asynq.NewTask(t.Type(), t.Payload()), asynq.ProcessIn(4*time.Second))
-        return nil
-    }
-    
-    logger.Info("Polling GitHub API for Job %d...", payload.JobId)
+	activeKey := fmt.Sprintf("active_run:%s", payload.RunID)
 
-    cfg := config.Load()
+	active := db.RedisPubSubClient.Exists(ctx, activeKey).Val()
+	if active == 0 {
+		job, err := repository.GetWorkflowJobByGithubID(ctx, payload.JobID)
+		if err == nil && job != nil && job.Status == "completed" {
+			logger.Info("Job %d is COMPLETED via webhook! Poller dying.", payload.JobID)
+			return nil
+		}
+		logger.Info("Run %s is not active, skipping API and checking again in 4s", payload.RunID)
+		_, _ = db.AsynqClient.Enqueue(asynq.NewTask(t.Type(), t.Payload()), asynq.ProcessIn(4*time.Second))
+		return nil
+	}
 
-	appJWT, err := helper.GenerateGithubAppJWT(cfg.GithubAppId, cfg.GithubAppKey)
-    if err != nil {
-        logger.Error("Failed to generate JWT: %v", err)
-        return err
-    }
+	logger.Info("Polling GitHub API for Job %d...", payload.JobID)
 
-    token, err := helper.GetInstallationAccessToken(appJWT, payload.InstallationID)
-    if err != nil {
-        logger.Error("Failed to get installation token: %v", err)
-        return err
-    }
+	cfg := config.Load()
 
-    url := fmt.Sprintf("https://api.github.com/repos/%s/%s/actions/jobs/%d", payload.Owner, payload.Repo, payload.JobId)
-    
-    req, err := http.NewRequest("GET", url, nil)
-    if err != nil {
-        return err
-    }
+	appJWT, err := helper.GenerateGithubAppJWT(cfg.GithubAppID, cfg.GithubAppKey)
+	if err != nil {
+		logger.Error("Failed to generate JWT: %v", err)
+		return err
+	}
 
-    req.Header.Set("Authorization", "Bearer "+token)
-    req.Header.Set("Accept", "application/vnd.github+json")
+	token, err := helper.GetInstallationAccessToken(appJWT, payload.InstallationID)
+	if err != nil {
+		logger.Error("Failed to get installation token: %v", err)
+		return err
+	}
 
-    etag := fmt.Sprintf("etag:job:%d", payload.JobId)
-    if cachedEtag := db.RedisPubSubClient.Get(ctx, etag).Val(); cachedEtag != "" {
-        req.Header.Set("If-None-Match", cachedEtag)
-    }
+	url := fmt.Sprintf("https://api.github.com/repos/%s/%s/actions/jobs/%d", payload.Owner, payload.Repo, payload.JobID)
+
+	req, err := http.NewRequest("GET", url, nil)
+	if err != nil {
+		return err
+	}
+
+	req.Header.Set("Authorization", "Bearer "+token)
+	req.Header.Set("Accept", "application/vnd.github+json")
+
+	etag := fmt.Sprintf("etag:job:%d", payload.JobID)
+	if cachedEtag := db.RedisPubSubClient.Get(ctx, etag).Val(); cachedEtag != "" {
+		req.Header.Set("If-None-Match", cachedEtag)
+	}
 
 	client := &http.Client{}
-	resp, err := client.Do(req)	
+	resp, err := client.Do(req)
 	if err != nil {
 		return err
 	}
@@ -288,51 +290,51 @@ func HandlePollJobStepsTask(ctx context.Context, t *asynq.Task) error {
 	}
 
 	if resp.StatusCode == http.StatusNotModified {
-		logger.Info("Job %d has not changed, skipping", payload.JobId)
-		db.AsynqClient.Enqueue(asynq.NewTask(t.Type(), t.Payload()), asynq.ProcessIn(4*time.Second))
+		logger.Info("Job %d has not changed, skipping", payload.JobID)
+		_, _ = db.AsynqClient.Enqueue(asynq.NewTask(t.Type(), t.Payload()), asynq.ProcessIn(4*time.Second))
 		return nil
 	}
 
 	newEtag := resp.Header.Get("ETag")
-    if newEtag != "" {
-        db.RedisPubSubClient.Set(ctx, etag, newEtag, 24*time.Hour) 
-    }
+	if newEtag != "" {
+		db.RedisPubSubClient.Set(ctx, etag, newEtag, 24*time.Hour)
+	}
 
 	var jobResp GithubWorkflowJobResponse
-    if err := json.NewDecoder(resp.Body).Decode(&jobResp); err != nil {
-        return fmt.Errorf("failed to parse job response: %v", err)
-    }
+	if err := json.NewDecoder(resp.Body).Decode(&jobResp); err != nil {
+		return fmt.Errorf("failed to parse job response: %v", err)
+	}
 
 	var durationMs *int
 	if jobResp.CompletedAt != nil && jobResp.StartedAt != nil {
 		dur := int(jobResp.CompletedAt.Sub(*jobResp.StartedAt).Milliseconds())
 		durationMs = &dur
 	}
-    
-    existingJob, _ := repository.GetWorkflowJobByGithubID(ctx, jobResp.ID)
-    var dependsOnJSON json.RawMessage
-    if existingJob != nil {
-        dependsOnJSON = existingJob.DependsOn
-    }
 
-    job := &models.WorkflowJob{
-        RunID:       payload.RunID,
-        GithubJobID: jobResp.ID,
-        Name:        jobResp.Name,
-        Status:      jobResp.Status,
-        Conclusion:  jobResp.Conclusion,
-        RunnerName:  jobResp.RunnerName,
+	existingJob, _ := repository.GetWorkflowJobByGithubID(ctx, jobResp.ID)
+	var dependsOnJSON json.RawMessage
+	if existingJob != nil {
+		dependsOnJSON = existingJob.DependsOn
+	}
+
+	job := &models.WorkflowJob{
+		RunID:       payload.RunID,
+		GithubJobID: jobResp.ID,
+		Name:        jobResp.Name,
+		Status:      jobResp.Status,
+		Conclusion:  jobResp.Conclusion,
+		RunnerName:  jobResp.RunnerName,
 		DurationMs:  durationMs,
 		StartedAt:   jobResp.StartedAt,
 		CompletedAt: jobResp.CompletedAt,
 		Steps:       jobResp.Steps,
-        DependsOn:   dependsOnJSON,
-    }
-    
+		DependsOn:   dependsOnJSON,
+	}
+
 	if err := repository.UpsertWorkflowJob(ctx, job); err != nil {
-        logger.Error("Failed to upsert workflow job: %v", err)
-        return err
-    }
+		logger.Error("Failed to upsert workflow job: %v", err)
+		return err
+	}
 
 	eventPayload, _ := json.Marshal(map[string]interface{}{
 		"type": "job",
@@ -341,9 +343,9 @@ func HandlePollJobStepsTask(ctx context.Context, t *asynq.Task) error {
 	db.RedisPubSubClient.Publish(ctx, payload.RunID, eventPayload)
 
 	if job.Status != "completed" {
-		db.AsynqClient.Enqueue(asynq.NewTask(t.Type(), t.Payload()), asynq.ProcessIn(4*time.Second))
+		_, _ = db.AsynqClient.Enqueue(asynq.NewTask(t.Type(), t.Payload()), asynq.ProcessIn(4*time.Second))
 	} else {
-		logger.Info("Job %d is COMPLETED! Polling finished.", payload.JobId)
+		logger.Info("Job %d is COMPLETED! Polling finished.", payload.JobID)
 	}
 
 	return nil
