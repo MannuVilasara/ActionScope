@@ -64,6 +64,33 @@ func HandleWorkflowRunTask(ctx context.Context, t *asynq.Task) error {
 		durationMs = &dur
 	}
 
+    existingRun, _ := repository.GetWorkflowRunByGithubID(ctx, payload.WorkflowRun.ID)
+
+	var workflowGraphJSON []byte
+    if existingRun != nil && len(existingRun.WorkflowGraph) > 0 {
+        workflowGraphJSON = existingRun.WorkflowGraph
+    } else if payload.Action == "requested" || payload.Action == "in_progress" || payload.Action == "completed" {
+		cfg := config.Load()
+		appJWT, err := helper.GenerateGithubAppJWT(cfg.GithubAppId, cfg.GithubAppKey)
+		if err == nil {
+			token, err := helper.GetInstallationAccessToken(appJWT, payload.Installation.ID)
+			if err == nil {
+				graph, err := helper.FetchAndParseWorkflowYAML(
+					payload.Repository.Owner.Login,
+					payload.Repository.Name,
+					payload.WorkflowRun.Path,
+					payload.WorkflowRun.HeadSha,
+					token,
+				)
+				if err == nil && len(graph) > 0 {
+					workflowGraphJSON, _ = json.Marshal(graph)
+				} else {
+					logger.Warn("Could not parse workflow graph for run %d: %v", payload.WorkflowRun.ID, err)
+				}
+			}
+		}
+	}
+
 	run := &models.WorkflowRun{
 		RepositoryID: repo.ID,
 		UserId:       repo.UserID,
@@ -78,6 +105,7 @@ func HandleWorkflowRunTask(ctx context.Context, t *asynq.Task) error {
 		StartedAt:    &payload.WorkflowRun.CreatedAt,
 		CompletedAt:  &payload.WorkflowRun.UpdatedAt,
 		RepoName:     repo.Name,
+		WorkflowGraph: workflowGraphJSON,
 	}
 
 	if err := repository.UpsertWorkflowRun(ctx, run); err != nil {
@@ -121,6 +149,36 @@ func HandleWorkflowJobTask(ctx context.Context, t *asynq.Task) error {
 		durationMs = &dur
 	}
 
+	var dependsOnJSON []byte
+	if len(parentRun.WorkflowGraph) > 0 {
+		var graph []helper.GraphNode
+		if err := json.Unmarshal(parentRun.WorkflowGraph, &graph); err == nil {
+			var needsKeys []string
+			for _, node := range graph {
+				if node.Name == payload.WorkflowJob.Name || node.JobKey == payload.WorkflowJob.Name {
+					needsKeys = node.NeedsKeys
+					break
+				}
+			}
+			
+			if len(needsKeys) > 0 {
+				var dependentJobIds []string
+				jobs, _ := repository.GetWorkflowJobsByRunID(ctx, parentRun.ID)
+				for _, needKey := range needsKeys {
+					for _, existingJob := range jobs {
+						if existingJob.Name == needKey {
+							dependentJobIds = append(dependentJobIds, existingJob.ID)
+							break
+						}
+					}
+				}
+				if len(dependentJobIds) > 0 {
+					dependsOnJSON, _ = json.Marshal(dependentJobIds)
+				}
+			}
+		}
+	}
+
 	job := &models.WorkflowJob{
 		RunID:       parentRun.ID,
 		GithubJobID: payload.WorkflowJob.ID,
@@ -132,6 +190,7 @@ func HandleWorkflowJobTask(ctx context.Context, t *asynq.Task) error {
 		StartedAt:   payload.WorkflowJob.StartedAt,
 		CompletedAt: payload.WorkflowJob.CompletedAt,
 		Steps:       payload.WorkflowJob.Steps,
+		DependsOn:   dependsOnJSON,
 	}
 
 	if err := repository.UpsertWorkflowJob(ctx, job); err != nil {
@@ -250,6 +309,12 @@ func HandlePollJobStepsTask(ctx context.Context, t *asynq.Task) error {
 		durationMs = &dur
 	}
     
+    existingJob, _ := repository.GetWorkflowJobByGithubID(ctx, jobResp.ID)
+    var dependsOnJSON json.RawMessage
+    if existingJob != nil {
+        dependsOnJSON = existingJob.DependsOn
+    }
+
     job := &models.WorkflowJob{
         RunID:       payload.RunID,
         GithubJobID: jobResp.ID,
@@ -260,7 +325,8 @@ func HandlePollJobStepsTask(ctx context.Context, t *asynq.Task) error {
 		DurationMs:  durationMs,
 		StartedAt:   jobResp.StartedAt,
 		CompletedAt: jobResp.CompletedAt,
-		Steps:       jobResp.Steps,			
+		Steps:       jobResp.Steps,
+        DependsOn:   dependsOnJSON,
     }
     
 	if err := repository.UpsertWorkflowJob(ctx, job); err != nil {

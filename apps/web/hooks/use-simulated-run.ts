@@ -70,7 +70,7 @@ export function useSimulatedRun(runId: string): SimulatedRun {
               name: job.name,
               status: mapGithubStatus(job.status, job.conclusion),
               durationSec: job.duration_ms ? Math.round(job.duration_ms / 1000) : 0,
-              dependsOn: job.depends_on || [],
+              dependsOn: typeof job.depends_on === 'string' ? JSON.parse(job.depends_on) : (job.depends_on || []),
               steps: rawSteps.map((step: any) => ({
                 name: step.name,
                 status: mapGithubStatus(step.status, step.conclusion),
@@ -134,7 +134,7 @@ export function useSimulatedRun(runId: string): SimulatedRun {
               name: jobUpdate.name,
               status: mapGithubStatus(jobUpdate.status, jobUpdate.conclusion),
               durationSec: jobUpdate.duration_ms ? Math.round(jobUpdate.duration_ms / 1000) : 0,
-              dependsOn: jobUpdate.depends_on || [],
+              dependsOn: typeof jobUpdate.depends_on === 'string' ? JSON.parse(jobUpdate.depends_on) : (jobUpdate.depends_on || []),
               steps: updatedSteps
             }
 

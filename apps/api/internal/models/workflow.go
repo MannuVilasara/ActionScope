@@ -20,8 +20,9 @@ type WorkflowRun struct {
 	StartedAt    *time.Time `json:"started_at" db:"started_at"`
 	CompletedAt  *time.Time `json:"completed_at" db:"completed_at"`
 	CreatedAt    time.Time  `json:"created_at" db:"created_at"`
-	UpdatedAt    time.Time  `json:"updated_at" db:"updated_at"`
-	RepoName     string     `json:"repo_name" db:"repo_name"`
+	UpdatedAt    time.Time       `json:"updated_at" db:"updated_at"`
+	RepoName     string          `json:"repo_name" db:"repo_name"`
+	WorkflowGraph json.RawMessage `json:"workflow_graph" db:"workflow_graph"`
 }
 
 type WorkflowJob struct {
@@ -38,4 +39,5 @@ type WorkflowJob struct {
 	CreatedAt   time.Time       `json:"created_at" db:"created_at"`
 	UpdatedAt   time.Time       `json:"updated_at" db:"updated_at"`
 	Steps       json.RawMessage `json:"steps" db:"steps"`
+	DependsOn   json.RawMessage `json:"depends_on" db:"depends_on"`
 }

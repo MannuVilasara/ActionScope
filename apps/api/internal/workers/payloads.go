@@ -20,9 +20,15 @@ type GithubWorkflowRunPayload struct {
 		} `json:"actor"`
 		CreatedAt time.Time `json:"created_at"`
 		UpdatedAt time.Time `json:"updated_at"`
+		Path      string    `json:"path"`
+		HeadSha   string    `json:"head_sha"`
 	} `json:"workflow_run"`
 	Repository struct {
 		ID int64 `json:"id"`
+		Owner struct {
+			Login string `json:"login"`
+		} `json:"owner"`
+		Name string `json:"name"`
 	} `json:"repository"`
 	Installation struct {
 		ID int64 `json:"id"`
