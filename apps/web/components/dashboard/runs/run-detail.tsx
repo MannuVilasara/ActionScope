@@ -157,21 +157,23 @@ export function RunDetail({ runId }: { runId: string }) {
       </div>
 
       <div className="space-y-6">
-        <section className="rounded-lg border border-zinc-900 bg-[#0c0c0e]/95">
-          <div className="flex items-center justify-between border-b border-zinc-900 px-4 py-3">
-            <h2 className="text-sm font-medium text-white font-sans">Pipeline job graph dependencies</h2>
-            <span className="font-mono text-xs text-zinc-500 tabular-nums">
-              {completedJobs}/{jobs.length} jobs complete
+        <section className="rounded-xl border border-zinc-900/80 bg-[#0c0c0e]/60 backdrop-blur-xl shadow-2xl overflow-hidden">
+          <div className="flex items-center justify-between border-b border-zinc-900/60 bg-zinc-950/40 px-5 py-4">
+            <h2 className="text-base font-semibold text-white tracking-tight">Pipeline Dependency Graph</h2>
+            <span className="font-mono text-xs font-medium text-zinc-400 bg-zinc-900/50 px-2 py-1 rounded-md tabular-nums">
+              {completedJobs} / {jobs.length} jobs complete
             </span>
           </div>
-          <div className="p-4 bg-black/40">
+          <div className="p-5 bg-black/40 relative">
+            {/* Subtle grid background for the graph area */}
+            <div className="absolute inset-0 bg-grid-pattern opacity-50 pointer-events-none mix-blend-screen" />
             <WorkflowGraph jobs={jobs} selectedId={selectedId} onSelect={setSelectedId} />
           </div>
         </section>
 
-        <div className="grid grid-cols-1 gap-6 xl:grid-cols-[320px_1fr]">
+        <div className="flex flex-col gap-6">
           {selectedJob && <JobSteps job={selectedJob} />}
-          <LogsViewer logs={logs} streaming={streaming} />
+          {!live && <LogsViewer logs={logs} streaming={streaming} />}
         </div>
       </div>
     </div>

@@ -74,6 +74,7 @@ export function useSimulatedRun(runId: string): SimulatedRun {
               steps: rawSteps.map((step: any) => ({
                 name: step.name,
                 status: mapGithubStatus(step.status, step.conclusion),
+                startedAt: step.started_at,
                 durationSec: step.completed_at && step.started_at
                   ? Math.round((new Date(step.completed_at).getTime() - new Date(step.started_at).getTime()) / 1000)
                   : 0
@@ -120,6 +121,7 @@ export function useSimulatedRun(runId: string): SimulatedRun {
                 updatedSteps = rawSteps.map((step: any) => ({
                   name: step.name,
                   status: mapGithubStatus(step.status, step.conclusion),
+                  startedAt: step.started_at,
                   durationSec: step.completed_at && step.started_at
                     ? Math.round((new Date(step.completed_at).getTime() - new Date(step.started_at).getTime()) / 1000)
                     : 0

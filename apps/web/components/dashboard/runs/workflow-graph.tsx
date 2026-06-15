@@ -102,10 +102,11 @@ export function WorkflowGraph({
                   fill="none"
                   strokeWidth={2}
                   className={cn(
+                    "transition-all duration-700",
                     active
-                      ? 'stroke-purple-500'
+                      ? 'stroke-purple-400 drop-shadow-[0_0_8px_rgba(168,85,247,0.8)]'
                       : completed
-                        ? 'stroke-emerald-500/50'
+                        ? 'stroke-emerald-500/30'
                         : 'stroke-zinc-800',
                   )}
                   strokeDasharray={active ? '5 5' : undefined}
@@ -134,10 +135,10 @@ export function WorkflowGraph({
               onClick={() => onSelect(p.job.id)}
               style={{ left: p.x, top: p.y, width: NODE_W, height: NODE_H }}
               className={cn(
-                'absolute flex items-center gap-3 rounded-lg border bg-[#0c0c0e]/95 px-3 text-left transition-all',
+                'absolute flex items-center gap-3 rounded-xl border bg-[#0c0c0e]/60 backdrop-blur-xl px-3 text-left transition-all duration-300 hover:-translate-y-1',
                 selected
-                  ? 'border-purple-500 ring-2 ring-purple-950/40'
-                  : 'border-zinc-900 hover:border-zinc-700',
+                  ? 'border-purple-500/70 ring-4 ring-purple-500/10 shadow-[0_0_20px_rgba(168,85,247,0.25)] z-10'
+                  : 'border-zinc-800/80 hover:border-zinc-600 hover:bg-[#15151a]/60 hover:shadow-xl shadow-black/50',
               )}
             >
               <span

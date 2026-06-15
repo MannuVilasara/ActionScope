@@ -31,6 +31,7 @@ export interface Step {
   name: string
   status: RunStatus
   durationSec: number
+  startedAt?: string
 }
 
 export interface Job {
@@ -78,6 +79,8 @@ export interface StatusConfig {
   badgeBg: string
   badgeText: string
   pulse: boolean
+  gradient: string
+  glow: string
 }
 
 export const STATUS_CONFIG: Record<RunStatus, StatusConfig> = {
@@ -88,6 +91,8 @@ export const STATUS_CONFIG: Record<RunStatus, StatusConfig> = {
     badgeBg: 'bg-emerald-950/40 border border-emerald-900/60',
     badgeText: 'text-emerald-400',
     pulse: false,
+    gradient: 'bg-gradient-to-r from-emerald-500/80 to-emerald-400',
+    glow: 'shadow-[0_0_14px_rgba(16,185,129,0.35)]',
   },
   failed: {
     label: 'Failed',
@@ -96,6 +101,8 @@ export const STATUS_CONFIG: Record<RunStatus, StatusConfig> = {
     badgeBg: 'bg-rose-950/40 border border-rose-900/60',
     badgeText: 'text-rose-400',
     pulse: false,
+    gradient: 'bg-gradient-to-r from-rose-500/80 to-rose-400',
+    glow: 'shadow-[0_0_14px_rgba(244,63,94,0.35)]',
   },
   running: {
     label: 'Running',
@@ -104,6 +111,8 @@ export const STATUS_CONFIG: Record<RunStatus, StatusConfig> = {
     badgeBg: 'bg-purple-950/40 border border-purple-900/60',
     badgeText: 'text-purple-300',
     pulse: true,
+    gradient: 'bg-gradient-to-r from-purple-500/80 to-purple-400',
+    glow: 'shadow-[0_0_16px_rgba(168,85,247,0.45)]',
   },
   queued: {
     label: 'Queued',
@@ -112,6 +121,8 @@ export const STATUS_CONFIG: Record<RunStatus, StatusConfig> = {
     badgeBg: 'bg-amber-950/40 border border-amber-900/60',
     badgeText: 'text-amber-450',
     pulse: true,
+    gradient: 'bg-zinc-800',
+    glow: '',
   },
   cancelled: {
     label: 'Cancelled',
@@ -120,6 +131,8 @@ export const STATUS_CONFIG: Record<RunStatus, StatusConfig> = {
     badgeBg: 'bg-zinc-900/60 border border-zinc-800',
     badgeText: 'text-zinc-400',
     pulse: false,
+    gradient: 'bg-zinc-600',
+    glow: '',
   },
 }
 
