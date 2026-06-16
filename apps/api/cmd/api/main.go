@@ -6,6 +6,7 @@ import (
 	"api/internal/handlers"
 	"api/internal/logger"
 	"api/internal/middleware"
+	"api/internal/storage"
 	"api/internal/workers"
 	"net/http"
 
@@ -22,6 +23,9 @@ func main() {
 
 	// redis stuff
 	db.InitRedis(cfg.RedisURL)
+
+	// minio init
+	storage.InitMinio(cfg)
 
 	router := gin.Default()
 	router.Use(middleware.CORS(cfg.FrontendURL))
