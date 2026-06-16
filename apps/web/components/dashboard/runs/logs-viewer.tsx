@@ -1,63 +1,123 @@
 'use client'
 
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { Search, ArrowDownToLine } from 'lucide-react'
-import type { LogLine } from '@/hooks/use-simulated-run'
+import { useEffect, useRef, useState, useMemo } from 'react'
+import { ArrowDownToLine, Terminal, Loader2, ChevronDown, ChevronRight } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import type { Job } from '@/lib/runs-data'
+import { parseLogs, type LogNode, type LogGroupNode, type LogLineNode } from '@/lib/log-parser'
 
-const LEVEL_STYLE: Record<LogLine['level'], string> = {
-  info: 'text-zinc-300',
-  warn: 'text-amber-400',
-  error: 'text-rose-500',
-  success: 'text-emerald-450',
-}
+// A simple global cache so flipping between jobs doesn't re-download logs
+const logCache = new Map<string, string>()
 
-export function LogsViewer({ logs, streaming }: { logs: LogLine[]; streaming: boolean }) {
-  const [query, setQuery] = useState('')
+export function LogsViewer({ job }: { job: Job }) {
+  const [rawText, setRawText] = useState('')
+  const [isStreaming, setIsStreaming] = useState(false)
   const [autoScroll, setAutoScroll] = useState(true)
   const scrollRef = useRef<HTMLDivElement>(null)
 
-  const filtered = useMemo(
-    () => (query ? logs.filter((l) => l.text.toLowerCase().includes(query.toLowerCase())) : logs),
-    [logs, query],
-  )
+  const parsedNodes = useMemo(() => parseLogs(rawText), [rawText])
 
+  // Auto-scroll logic
   useEffect(() => {
     if (autoScroll && scrollRef.current) {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight
     }
-  }, [filtered.length, autoScroll])
+  }, [rawText, autoScroll])
+
+  // React to Job Selection Changes
+  useEffect(() => {
+    // 1. If job is not complete and has no log_key, don't try to fetch logs yet
+    if (job.status !== 'success' && job.status !== 'failed' && !job.log_key) {
+      setRawText("Waiting for job to complete to generate logs...")
+      setIsStreaming(false)
+      return
+    }
+
+    // 2. Cache Hit! (If we've already downloaded it during this session)
+    if (logCache.has(job.id)) {
+      setRawText(logCache.get(job.id)!)
+      setIsStreaming(false)
+      return
+    }
+
+    // 3. Cache Miss - Fetch and Stream!
+    const fetchAndStreamLogs = async () => {
+      setIsStreaming(true)
+      setRawText("Connecting to log stream...\n")
+      
+      try {
+        let streamContent = "Connecting to log stream...\n"
+  
+        
+        const baseURL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080"
+        const response = await fetch(`${baseURL}/api/v1/jobs/${job.github_job_id}/logs`, {
+          "credentials": "include"
+        })
+
+        if(!response.ok){
+          throw new Error(`Failed to fetch signedURL: ${response.statusText}`)
+        }
+
+        const data = await response.json()
+        const presignedURL = data.url
+        if(!presignedURL){
+          throw new Error(`Failed to fetch signedURL: ${response.statusText}`)
+        }
+
+        const logResponse = await fetch(presignedURL)
+
+        if(!logResponse.ok){
+          throw new Error(`Failed to fetch logs: ${logResponse.statusText}`)
+        }
+
+        const reader = logResponse.body?.getReader()
+        if(!reader){
+          throw new Error(`Failed to get reader: ${logResponse.statusText}`)
+        }
+
+        const decoder = new TextDecoder("utf-8")
+        
+        while (true){
+          const { done, value } = await reader.read()
+          if(done){
+            break
+          }
+          streamContent += decoder.decode(value, {stream: true})
+          setRawText(streamContent)
+        }
+
+        setIsStreaming(false)
+        logCache.set(job.id, streamContent)
+
+      } catch (err) {
+        console.error("Failed to stream logs", err)
+        setRawText((prev) => prev + "\n[Error] Failed to load logs.")
+        setIsStreaming(false)
+      }
+    }
+
+    fetchAndStreamLogs()
+  }, [job.id, job.status, job.log_key, job.github_job_id])
 
   return (
-    <div className="flex flex-col overflow-hidden rounded-lg border border-zinc-900 bg-black/60">
-      <div className="flex items-center gap-3 border-b border-zinc-900 bg-[#0c0c0e]/95 px-3 py-2">
-        <div className="flex items-center gap-2">
-          <span
-            className={cn(
-              'flex h-2 w-2 rounded-full',
-              streaming ? 'bg-purple-500 animate-pulse' : 'bg-zinc-650',
-            )}
-          />
-          <span className="text-xs font-medium text-zinc-300">
-            {streaming ? 'Streaming live' : 'Run logs'}
+    <div className="flex flex-col overflow-hidden rounded-lg border border-zinc-900 bg-black/60 shadow-xl">
+      <div className="flex items-center gap-3 border-b border-zinc-900 bg-[#0c0c0e]/95 px-4 py-3">
+        <div className="flex items-center gap-2.5">
+          <div className={cn("p-1.5 rounded-md", isStreaming ? "bg-purple-500/20 text-purple-400" : "bg-zinc-800 text-zinc-400")}>
+            {isStreaming ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Terminal className="w-3.5 h-3.5" />}
+          </div>
+          <span className="text-sm font-medium text-zinc-200">
+            {isStreaming ? 'Streaming live' : `Run logs: ${job.name}`}
           </span>
         </div>
-        <div className="relative ml-auto w-40 sm:w-56">
-          <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-zinc-550" />
-          <input
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search logs…"
-            className="h-7 w-full rounded border border-zinc-900 bg-black pl-8 pr-2 text-xs text-white outline-none placeholder:text-zinc-600 focus:border-zinc-700"
-          />
-        </div>
+        
         <button
           onClick={() => setAutoScroll((v) => !v)}
           className={cn(
-            'flex h-7 items-center gap-1.5 rounded border px-2 text-xs transition-colors cursor-pointer',
+            'flex h-7 ml-auto items-center gap-1.5 rounded border px-2 text-xs transition-colors cursor-pointer',
             autoScroll
               ? 'border-purple-900/60 bg-[#3b0764]/20 text-purple-200'
-              : 'border-zinc-900 text-zinc-500 hover:text-white',
+              : 'border-zinc-900 text-zinc-500 hover:text-white hover:bg-zinc-800',
           )}
           title="Toggle auto-scroll"
         >
@@ -68,34 +128,79 @@ export function LogsViewer({ logs, streaming }: { logs: LogLine[]; streaming: bo
 
       <div
         ref={scrollRef}
-        className="h-[420px] overflow-y-auto px-1 py-2 font-mono text-xs leading-relaxed"
+        className="h-[500px] overflow-y-auto font-mono text-[13px] leading-6 bg-[#0c0c0e] selection:bg-purple-500/30"
       >
-        {filtered.length === 0 ? (
-          <p className="px-3 py-8 text-center text-zinc-550">No matching log lines.</p>
-        ) : (
-          filtered.map((line) => (
-            <div
-              key={line.id}
-              className="group flex gap-3 px-3 py-0.5 hover:bg-zinc-900/20"
-            >
-              <span className="w-8 shrink-0 select-none text-right text-zinc-600 tabular-nums">
-                {line.id + 1}
-              </span>
-              <span className={cn('whitespace-pre-wrap break-all', LEVEL_STYLE[line.level])}>
-                {line.text}
-              </span>
+        <div className="flex flex-col py-2">
+          {parsedNodes.map(node => 
+            node.type === 'group' ? (
+              <LogGroupRenderer key={node.id} group={node} />
+            ) : (
+              <LogLineRenderer key={node.id} node={node} />
+            )
+          )}
+          {isStreaming && rawText && (
+            <div className="flex py-1">
+              <div className="w-24 sm:w-32 shrink-0 border-r border-zinc-800/50"></div>
+              <span className="inline-block w-2 h-4 ml-4 bg-purple-500/80 animate-pulse align-middle" />
             </div>
-          ))
-        )}
-        {streaming && (
-          <div className="flex gap-3 px-3 py-0.5 animate-pulse">
-            <span className="w-8 shrink-0 text-right text-zinc-600 tabular-nums">
-              {filtered.length + 1}
-            </span>
-            <span className="h-4 w-2 bg-purple-500/70" aria-label="streaming" />
-          </div>
-        )}
+          )}
+        </div>
       </div>
+    </div>
+  )
+}
+
+function LogLineRenderer({ node, depth = 0 }: { node: LogLineNode, depth?: number }) {
+  return (
+    <div className={cn("flex hover:bg-zinc-900/40 transition-colors", 
+      node.type === 'error' && "text-red-400 bg-red-950/20 hover:bg-red-950/30",
+      node.type === 'warning' && "text-yellow-400 bg-yellow-950/20 hover:bg-yellow-950/30",
+      node.type === 'line' && "text-zinc-300"
+    )}>
+      <div className="w-24 sm:w-32 shrink-0 text-zinc-600 select-none pr-3 sm:pr-4 text-right border-r border-zinc-800/50">
+        {node.timestamp ? new Date(node.timestamp).toISOString().substring(11, 23) : ''}
+      </div>
+      <div 
+        className="flex-1 whitespace-pre-wrap break-all pl-3 sm:pl-4"
+        style={{ paddingLeft: `${(depth * 16) + 12}px` }}
+        dangerouslySetInnerHTML={{ __html: node.html }} 
+      />
+    </div>
+  )
+}
+
+function LogGroupRenderer({ group, depth = 0 }: { group: LogGroupNode, depth?: number }) {
+  const [isOpen, setIsOpen] = useState(!group.isClosed)
+  
+  return (
+    <div className="flex flex-col">
+      <div 
+        className="flex cursor-pointer hover:bg-zinc-800/60 bg-zinc-900/40 items-center select-none transition-colors border-y border-zinc-800/30"
+        onClick={() => setIsOpen(!isOpen)}
+      >
+        <div className="w-24 sm:w-32 shrink-0 text-zinc-500 pr-3 sm:pr-4 text-right border-r border-zinc-800/50">
+          {group.timestamp ? new Date(group.timestamp).toISOString().substring(11, 23) : ''}
+        </div>
+        <div 
+          className="flex-1 font-semibold text-zinc-200 flex items-center gap-1.5 py-0.5"
+          style={{ paddingLeft: `${(depth * 16) + 12}px` }}
+        >
+          {isOpen ? <ChevronDown className="w-4 h-4 text-zinc-400" /> : <ChevronRight className="w-4 h-4 text-zinc-400" />}
+          <span dangerouslySetInnerHTML={{ __html: group.titleHtml }} />
+        </div>
+      </div>
+      
+      {isOpen && (
+        <div className="flex flex-col">
+          {group.children.map(child => 
+            child.type === 'group' ? (
+              <LogGroupRenderer key={child.id} group={child} depth={depth + 1} />
+            ) : (
+              <LogLineRenderer key={child.id} node={child} depth={depth + 1} />
+            )
+          )}
+        </div>
+      )}
     </div>
   )
 }

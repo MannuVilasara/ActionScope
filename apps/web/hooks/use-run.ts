@@ -2,29 +2,21 @@
 
 import { useEffect, useRef, useState } from 'react'
 import type { WorkflowRun, Job, RunStatus } from '@/lib/runs-data'
-import { baseLogLines, mapGithubStatus } from '@/lib/runs-data'
+import { mapGithubStatus } from '@/lib/runs-data'
 
-export interface LogLine {
-  id: number
-  level: 'info' | 'warn' | 'error' | 'success'
-  text: string
-}
-
-export interface SimulatedRun {
+export interface RealRun {
   run: WorkflowRun | null
   status: RunStatus
   jobs: Job[]
-  logs: LogLine[]
   streaming: boolean
   loading: boolean
 }
 
-export function useSimulatedRun(runId: string): SimulatedRun {
+export function useRun(runId: string): RealRun {
   const [run, setRun] = useState<WorkflowRun | null>(null)
   const [jobs, setJobs] = useState<Job[]>([])
   const [status, setStatus] = useState<RunStatus>('queued')
   const [loading, setLoading] = useState(true)
-  const [logCount, setLogCount] = useState<number>(0)
   const [streaming, setStreaming] = useState(false)
 
   useEffect(() => {
@@ -59,13 +51,14 @@ export function useSimulatedRun(runId: string): SimulatedRun {
           setRun(fetchedRun)
           setStatus(fetchedRun.status)
           setStreaming(fetchedRun.status === 'running')
-          setLogCount(fetchedRun.status === 'queued' ? 0 : fetchedRun.status === 'running' ? 14 : baseLogLines.length)
         }
         if (data.jobs && data.jobs.length > 0) {
           const formattedJobs: Job[] = data.jobs.map((job: any) => {
             const rawSteps = job.steps ? (typeof job.steps === 'string' ? JSON.parse(job.steps) : job.steps) : []
             return {
               id: job.id,
+              github_job_id: job.github_job_id,
+              log_key: job.log_key,
               name: job.name,
               status: mapGithubStatus(job.status, job.conclusion),
               durationSec: job.duration_ms ? Math.round(job.duration_ms / 1000) : 0,
@@ -130,6 +123,8 @@ export function useSimulatedRun(runId: string): SimulatedRun {
 
             const mappedJob: Job = {
               id: jobUpdate.id || jobUpdate.github_job_id,
+              github_job_id: jobUpdate.github_job_id,
+              log_key: jobUpdate.log_key,
               name: jobUpdate.name,
               status: mapGithubStatus(jobUpdate.status, jobUpdate.conclusion),
               durationSec: jobUpdate.duration_ms ? Math.round(jobUpdate.duration_ms / 1000) : 0,
@@ -168,28 +163,13 @@ export function useSimulatedRun(runId: string): SimulatedRun {
     }
   }, [runId, loading, run])
 
-  useEffect(() => {
-    if (loading || !streaming) return
-    const id = setInterval(() => {
-      setLogCount((c) => Math.min(c + 1, baseLogLines.length))
-    }, 850)
-    return () => clearInterval(id)
-  }, [streaming, loading])
-
   const lastStatusRef = useRef(status)
   useEffect(() => {
     if (status === 'success' && lastStatusRef.current !== 'success') {
-      setLogCount(baseLogLines.length)
       setStreaming(false)
     }
     lastStatusRef.current = status
   }, [status])
 
-  const logs: LogLine[] = baseLogLines.slice(0, logCount).map((l, i) => ({
-    id: i,
-    level: l.level,
-    text: l.text,
-  }))
-
-  return { run, status, jobs, logs, streaming, loading }
+  return { run, status, jobs, streaming, loading }
 }

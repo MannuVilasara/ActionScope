@@ -11,7 +11,7 @@ import {
   User
 } from 'lucide-react'
 import type { WorkflowRun } from '@/lib/runs-data'
-import { useSimulatedRun } from '@/hooks/use-simulated-run'
+import { useRun } from '@/hooks/use-run'
 import { useNow } from '@/hooks/use-now'
 import { WorkflowGraph } from './workflow-graph'
 import { LogsViewer } from './logs-viewer'
@@ -21,7 +21,7 @@ import { STATUS_CONFIG, formatDuration, getEventLabel } from '@/lib/runs-data'
 import { cn } from '@/lib/utils'
 
 export function RunDetail({ runId }: { runId: string }) {
-  const { run, status, jobs, logs, streaming, loading } = useSimulatedRun(runId)
+  const { run, status, jobs, streaming, loading } = useRun(runId)
   const [selectedId, setSelectedId] = useState<string | null>(null)
 
   useEffect(() => {
@@ -171,9 +171,9 @@ export function RunDetail({ runId }: { runId: string }) {
           </div>
         </section>
 
-        <div className="flex flex-col gap-6">
+        <div className="flex flex-col gap-6 pb-12">
           {selectedJob && <JobSteps job={selectedJob} />}
-          {!live && <LogsViewer logs={logs} streaming={streaming} />}
+          {selectedJob && <LogsViewer job={selectedJob} />}
         </div>
       </div>
     </div>

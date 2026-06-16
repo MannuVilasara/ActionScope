@@ -153,9 +153,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
           <div className="flex items-center justify-between px-2.5">
             <div className="flex items-center gap-2">
-              {user?.avatar_url ? (
+              {user?.avatarUrl ? (
                 <img
-                  src={user.avatar_url}
+                  src={user.avatarUrl}
                   alt={user.username}
                   className="h-6 w-6 rounded-full border border-zinc-800 bg-zinc-950"
                 />

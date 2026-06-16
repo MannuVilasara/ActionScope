@@ -328,3 +328,20 @@
   font-weight: 400;
   font-style: normal;
 }
+/* ANSI Terminal Colors */
+.ansi-black-fg { color: #3f3f46; }
+.ansi-red-fg { color: #f43f5e; }
+.ansi-green-fg { color: #10b981; }
+.ansi-yellow-fg { color: #eab308; }
+.ansi-blue-fg { color: #3b82f6; }
+.ansi-magenta-fg { color: #d946ef; }
+.ansi-cyan-fg { color: #06b6d4; }
+.ansi-white-fg { color: #f4f4f5; }
+.ansi-bright-black-fg { color: #71717a; }
+.ansi-bright-red-fg { color: #fb7185; }
+.ansi-bright-green-fg { color: #34d399; }
+.ansi-bright-yellow-fg { color: #fde047; }
+.ansi-bright-blue-fg { color: #60a5fa; }
+.ansi-bright-magenta-fg { color: #e879f9; }
+.ansi-bright-cyan-fg { color: #22d3ee; }
+.ansi-bright-white-fg { color: #ffffff; }

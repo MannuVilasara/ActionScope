@@ -36,11 +36,13 @@ export interface Step {
 
 export interface Job {
   id: string
+  github_job_id?: number
   name: string
   status: RunStatus
   durationSec: number
   dependsOn: string[]
   steps: Step[]
+  log_key?: string | null
 }
 
 export interface WorkflowRun {
