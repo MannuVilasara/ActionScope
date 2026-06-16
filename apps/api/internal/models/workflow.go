@@ -40,4 +40,5 @@ type WorkflowJob struct {
 	UpdatedAt   time.Time       `json:"updated_at" db:"updated_at"`
 	Steps       json.RawMessage `json:"steps" db:"steps"`
 	DependsOn   json.RawMessage `json:"depends_on" db:"depends_on"`
+	LogKey      *string         `json:"log_key" db:"log_key"`
 }

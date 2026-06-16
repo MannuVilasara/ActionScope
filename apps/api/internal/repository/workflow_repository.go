@@ -52,9 +52,9 @@ func UpsertWorkflowJob(ctx context.Context, job *models.WorkflowJob) error {
 
 	query := `
 		INSERT INTO workflow_jobs (
-			id, run_id, github_job_id, name, status, conclusion, runner_name, duration_ms, started_at, completed_at, created_at, updated_at, steps, depends_on
+			id, run_id, github_job_id, name, status, conclusion, runner_name, duration_ms, started_at, completed_at, created_at, updated_at, steps, depends_on, log_key
 		) VALUES (
-			$1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14
+			$1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15
 		)
 		ON CONFLICT (github_job_id) DO UPDATE SET
 			status = EXCLUDED.status,
@@ -64,14 +64,15 @@ func UpsertWorkflowJob(ctx context.Context, job *models.WorkflowJob) error {
 			completed_at = EXCLUDED.completed_at,
 			updated_at = EXCLUDED.updated_at,
 			steps = EXCLUDED.steps,
-			depends_on = COALESCE(EXCLUDED.depends_on, workflow_jobs.depends_on)
+			depends_on = COALESCE(EXCLUDED.depends_on, workflow_jobs.depends_on),
+			log_key = COALESCE(EXCLUDED.log_key, workflow_jobs.log_key)
 		RETURNING id
 	`
 
 	err := db.Pool.QueryRow(ctx, query,
 		job.ID, job.RunID, job.GithubJobID, job.Name, job.Status, job.Conclusion,
 		job.RunnerName, job.DurationMs, job.StartedAt, job.CompletedAt,
-		now, now, job.Steps, job.DependsOn,
+		now, now, job.Steps, job.DependsOn, job.LogKey,
 	).Scan(&job.ID)
 
 	if err != nil {
@@ -154,7 +155,7 @@ func GetWorkflowRunByID(ctx context.Context, runID string) (*models.WorkflowRun,
 
 func GetWorkflowJobsByRunID(ctx context.Context, runID string) ([]models.WorkflowJob, error) {
 	query := `
-		SELECT id, run_id, github_job_id, name, status, conclusion, runner_name, duration_ms, started_at, completed_at, created_at, updated_at, steps, depends_on
+		SELECT id, run_id, github_job_id, name, status, conclusion, runner_name, duration_ms, started_at, completed_at, created_at, updated_at, steps, depends_on, log_key
 		FROM workflow_jobs
 		WHERE run_id = $1
 		ORDER BY created_at ASC
@@ -170,7 +171,7 @@ func GetWorkflowJobsByRunID(ctx context.Context, runID string) ([]models.Workflo
 		err := rows.Scan(
 			&job.ID, &job.RunID, &job.GithubJobID, &job.Name, &job.Status, &job.Conclusion,
 			&job.RunnerName, &job.DurationMs, &job.StartedAt, &job.CompletedAt,
-			&job.CreatedAt, &job.UpdatedAt, &job.Steps, &job.DependsOn,
+			&job.CreatedAt, &job.UpdatedAt, &job.Steps, &job.DependsOn, &job.LogKey,
 		)
 		if err != nil {
 			return nil, fmt.Errorf("failed to scan workflow job: %w", err)
@@ -182,7 +183,7 @@ func GetWorkflowJobsByRunID(ctx context.Context, runID string) ([]models.Workflo
 
 func GetWorkflowJobByGithubID(ctx context.Context, githubJobID int64) (*models.WorkflowJob, error) {
 	query := `
-		SELECT id, run_id, github_job_id, name, status, conclusion, runner_name, duration_ms, started_at, completed_at, created_at, updated_at, steps, depends_on
+		SELECT id, run_id, github_job_id, name, status, conclusion, runner_name, duration_ms, started_at, completed_at, created_at, updated_at, steps, depends_on, log_key
 		FROM workflow_jobs
 		WHERE github_job_id = $1
 	`
@@ -190,7 +191,7 @@ func GetWorkflowJobByGithubID(ctx context.Context, githubJobID int64) (*models.W
 	err := db.Pool.QueryRow(ctx, query, githubJobID).Scan(
 		&job.ID, &job.RunID, &job.GithubJobID, &job.Name, &job.Status, &job.Conclusion,
 		&job.RunnerName, &job.DurationMs, &job.StartedAt, &job.CompletedAt,
-		&job.CreatedAt, &job.UpdatedAt, &job.Steps, &job.DependsOn,
+		&job.CreatedAt, &job.UpdatedAt, &job.Steps, &job.DependsOn, &job.LogKey,
 	)
 	if err != nil {
 		if err.Error() == "no rows in result set" {
