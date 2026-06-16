@@ -74,6 +74,8 @@ func main() {
 				"message": "Protected route",
 			})
 		})
+
+		protected.GET("/jobs/:job_id/logs", handlers.GeneratePresignedURL())
 	}
 
 	github := v1.Group("/github")
