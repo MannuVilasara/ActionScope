@@ -10,7 +10,7 @@ import { parseLogs, type LogNode, type LogGroupNode, type LogLineNode } from '@/
 const logCache = new Map<string, string>()
 
 export function LogsViewer({ job }: { job: Job }) {
-  const [rawText, setRawText] = useState('')
+  const [rawText, setRawText] = useState(() => logCache.get(job.id) || '')
   const [isStreaming, setIsStreaming] = useState(false)
   const [autoScroll, setAutoScroll] = useState(true)
   const scrollRef = useRef<HTMLDivElement>(null)
@@ -26,9 +26,15 @@ export function LogsViewer({ job }: { job: Job }) {
 
   // React to Job Selection Changes
   useEffect(() => {
-    // 1. If job is not complete and has no log_key, don't try to fetch logs yet
-    if (job.status !== 'success' && job.status !== 'failed' && !job.log_key) {
-      setRawText("Waiting for job to complete to generate logs...")
+    let isActive = true
+
+    // 1. If job has no log_key, don't try to fetch logs yet
+    if (!job.log_key) {
+      if (job.status === 'success' || job.status === 'failed') {
+        setRawText("Waiting for logs to be archived...")
+      } else {
+        setRawText("Waiting for job to complete to generate logs...")
+      }
       setIsStreaming(false)
       return
     }
@@ -48,11 +54,12 @@ export function LogsViewer({ job }: { job: Job }) {
       try {
         let streamContent = "Connecting to log stream...\n"
   
-        
         const baseURL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080"
         const response = await fetch(`${baseURL}/api/v1/jobs/${job.github_job_id}/logs`, {
           "credentials": "include"
         })
+
+        if (!isActive) return
 
         if(!response.ok){
           throw new Error(`Failed to fetch signedURL: ${response.statusText}`)
@@ -65,6 +72,7 @@ export function LogsViewer({ job }: { job: Job }) {
         }
 
         const logResponse = await fetch(presignedURL)
+        if (!isActive) return
 
         if(!logResponse.ok){
           throw new Error(`Failed to fetch logs: ${logResponse.statusText}`)
@@ -79,17 +87,39 @@ export function LogsViewer({ job }: { job: Job }) {
         
         while (true){
           const { done, value } = await reader.read()
-          if(done){
-            break
+          if(done || !isActive) break
+          
+          const textChunk = decoder.decode(value, {stream: true})
+          
+          // Cinematic streaming animation: only play once per session
+          const hasAnimated = typeof sessionStorage !== 'undefined' && sessionStorage.getItem(`animated_${job.id}`)
+          const shouldAnimate = !hasAnimated
+
+          const chunkSize = textChunk.length
+          const numFrames = shouldAnimate ? 30 : 1 // 30 frames if animating, instant if not
+          const charsPerFrame = Math.max(1, Math.ceil(chunkSize / numFrames))
+          
+          for (let i = 0; i < chunkSize; i += charsPerFrame) {
+            if (!isActive) break
+            const batch = textChunk.slice(i, i + charsPerFrame)
+            streamContent += batch
+            setRawText(streamContent)
+            if (shouldAnimate) {
+              await new Promise(r => setTimeout(r, 15)) // ~450ms total animation per chunk
+            }
           }
-          streamContent += decoder.decode(value, {stream: true})
-          setRawText(streamContent)
         }
 
-        setIsStreaming(false)
-        logCache.set(job.id, streamContent)
+        if (isActive) {
+          setIsStreaming(false)
+          logCache.set(job.id, streamContent)
+          if (typeof sessionStorage !== 'undefined') {
+            sessionStorage.setItem(`animated_${job.id}`, 'true')
+          }
+        }
 
       } catch (err) {
+        if (!isActive) return
         console.error("Failed to stream logs", err)
         setRawText((prev) => prev + "\n[Error] Failed to load logs.")
         setIsStreaming(false)
@@ -97,6 +127,10 @@ export function LogsViewer({ job }: { job: Job }) {
     }
 
     fetchAndStreamLogs()
+
+    return () => {
+      isActive = false
+    }
   }, [job.id, job.status, job.log_key, job.github_job_id])
 
   return (

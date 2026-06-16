@@ -78,7 +78,7 @@ func HandleDownloadJobLogsTask(ctx context.Context, task *asynq.Task) error {
 			"data": job,
 		})
 		if err == nil {
-			db.RedisPubSubClient.Publish(ctx, job.ID, eventPayload)
+			db.RedisPubSubClient.Publish(ctx, payload.RunID, eventPayload)
 		}
 	}
 

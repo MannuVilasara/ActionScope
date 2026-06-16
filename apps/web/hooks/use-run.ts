@@ -140,6 +140,7 @@ export function useRun(runId: string): RealRun {
               if (j.id === jobUpdate.id || j.name === jobUpdate.name) {
                 return {
                   ...j,
+                  ...mappedJob, // Include log_key, github_job_id, etc.
                   status: mappedJob.status,
                   durationSec: mappedJob.durationSec || j.durationSec,
                   steps: mappedJob.steps.length > 0 ? mappedJob.steps : j.steps
