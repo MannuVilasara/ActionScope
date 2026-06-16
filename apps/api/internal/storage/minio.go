@@ -55,7 +55,7 @@ func UploadLog(ctx context.Context, objectKey string, reader io.Reader, objectSi
 		ContentType: "text/plain",
 	})
 	if err != nil {
-		logger.Error("Failed to upload log", err)
+		logger.Error("Failed to upload log: %v", err)
 	}
 	return err
 }
@@ -63,7 +63,7 @@ func UploadLog(ctx context.Context, objectKey string, reader io.Reader, objectSi
 func GeneratePresignedURL(ctx context.Context, objectKey string ) (string, error) {
 	presignedURL, err := MinioClient.PresignedGetObject(ctx, BucketName, objectKey, time.Hour*24, nil)
 	if err != nil {
-		logger.Error("Failed to generate presigned URL", err)
+		logger.Error("Failed to generate presigned URL %v", err)
 		return "", err
 	}
 	return presignedURL.String(), nil
