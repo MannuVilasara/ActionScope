@@ -83,22 +83,37 @@ func HandleWorkflowJobTask(ctx context.Context, t *asynq.Task) error {
 		logger.Error("Failed to upsert workflow job: %v", err)
 		return err
 	}
-	if payload.Action == "in_progress" {
-		pollPayload := PollJobStepsPayload{
-			Owner:          payload.Repository.Owner.Login,
-			Repo:           payload.Repository.Name,
-			JobID:          payload.WorkflowJob.ID,
-			RunID:          parentRun.ID,
-			InstallationID: payload.Installation.ID,
+	switch payload.Action {
+		case "in_progress":
+			pollPayload := PollJobStepsPayload{
+				Owner:          payload.Repository.Owner.Login,
+				Repo:           payload.Repository.Name,
+				JobID:          payload.WorkflowJob.ID,
+				RunID:          parentRun.ID,
+				InstallationID: payload.Installation.ID,
+			}
+			b, _ := json.Marshal(pollPayload)
+			pollTask, _ := NewPollJobStepsTask(b)
+			_, err := db.AsynqClient.Enqueue(pollTask)
+			if err != nil {
+				logger.Error("Failed to enqueue poll task: %v", err)
+				return err
+			}
+		case "completed":
+			logger.Info("Job %d is completed! Queuing Log Download", payload.WorkflowJob.ID)
+			downloadPayload := DownloadJobLogsPayload{
+				Owner:          payload.Repository.Owner.Login,
+				Repo:           payload.Repository.Name,
+				JobID:          payload.WorkflowJob.ID,
+				RunID:          parentRun.ID,
+				InstallationID: payload.Installation.ID,
+			}
+			logPayloadBytes, _ := json.Marshal(downloadPayload)
+			logTask, _ := NewDownloadJobLogsTask(logPayloadBytes)
+
+			_, _ = db.AsynqClient.Enqueue(logTask)
+
 		}
-		b, _ := json.Marshal(pollPayload)
-		pollTask, _ := NewPollJobStepsTask(b)
-		_, err := db.AsynqClient.Enqueue(pollTask)
-		if err != nil {
-			logger.Error("Failed to enqueue poll task: %v", err)
-			return err
-		}
-	}
 
 	eventPayload, err := json.Marshal(map[string]interface{}{
 		"type": "job",

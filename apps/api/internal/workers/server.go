@@ -23,6 +23,7 @@ func StartWorkerService(redisURL string) {
 	mux.HandleFunc(TypeWorkflowRun, HandleWorkflowRunTask)
 	mux.HandleFunc(TypeWorkflowJob, HandleWorkflowJobTask)
 	mux.HandleFunc(TypePollJobSteps, HandlePollJobStepsTask)
+	mux.HandleFunc(TypeDownloadJobLogs, HandleDownloadJobLogsTask)
 
 	if err := srv.Run(mux); err != nil {
 		logger.Fatal("Failed to start worker server %v", err)

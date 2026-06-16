@@ -79,3 +79,11 @@ type GithubWorkflowJobResponse struct {
 	CompletedAt *time.Time      `json:"completed_at"`
 	Steps       json.RawMessage `json:"steps"`
 }
+
+type DownloadJobLogsPayload struct {
+	Owner          string `json:"owner"`
+	Repo           string `json:"repo"`
+	JobID          int64  `json:"job_id"`
+	RunID          string `json:"run_id"`
+	InstallationID int64  `json:"installation_id"`
+}
