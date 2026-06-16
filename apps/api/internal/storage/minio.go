@@ -39,7 +39,7 @@ func InitMinio(cfg *config.Config) {
 
 	if !exists {
 		logger.Info("Bucket does not exist, creating bucket")
-	
+
 		err = MinioClient.MakeBucket(ctx, BucketName, minio.MakeBucketOptions{})
 		if err != nil {
 			logger.Fatal("Failed to create bucket")
@@ -48,7 +48,6 @@ func InitMinio(cfg *config.Config) {
 
 	logger.Info("MinIO initialized successfully")
 }
-
 
 func UploadLog(ctx context.Context, objectKey string, reader io.Reader, objectSize int64) error {
 	_, err := MinioClient.PutObject(ctx, BucketName, objectKey, reader, objectSize, minio.PutObjectOptions{
@@ -60,7 +59,7 @@ func UploadLog(ctx context.Context, objectKey string, reader io.Reader, objectSi
 	return err
 }
 
-func GeneratePresignedURL(ctx context.Context, objectKey string ) (string, error) {
+func GeneratePresignedURL(ctx context.Context, objectKey string) (string, error) {
 	presignedURL, err := MinioClient.PresignedGetObject(ctx, BucketName, objectKey, time.Hour*24, nil)
 	if err != nil {
 		logger.Error("Failed to generate presigned URL %v", err)
