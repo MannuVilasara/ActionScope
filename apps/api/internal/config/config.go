@@ -27,6 +27,10 @@ type Config struct {
 	GithubWebhookSecret   string
 	RedisURL              string
 	FrontendURL           string
+	MinioEndpoint         string
+	MinioAccessKey        string
+	MinioSecretKey        string
+	MinioUseSSL           bool
 }
 
 func Load() *Config {
@@ -126,6 +130,30 @@ func Load() *Config {
 		frontendURL = "http://localhost:3000"
 	}
 
+	minioEndpoint := os.Getenv("MINIO_ENDPOINT")
+	if minioEndpoint == "" {
+		logger.Fatal("MINIO_ENDPOINT is not set")
+	}
+
+	minioAccessKey := os.Getenv("MINIO_ACCESS_KEY")
+	if minioAccessKey == "" {
+		logger.Fatal("MINIO_ACCESS_KEY is not set")
+	}
+
+	minioSecretKey := os.Getenv("MINIO_SECRET_KEY")
+	if minioSecretKey == "" {
+		logger.Fatal("MINIO_SECRET_KEY is not set")
+	}
+
+	minioUseSSLStr := os.Getenv("MINIO_USE_SSL")
+	if minioUseSSLStr == "" {
+		logger.Fatal("MINIO_USE_SSL is not set")
+	}
+	minioUseSSL, err := strconv.ParseBool(minioUseSSLStr)
+	if err != nil {
+		logger.Fatal("MINIO_USE_SSL is not a valid boolean")
+	}
+
 	return &Config{
 		DatabaseURL:           dbURL,
 		Port:                  port,
@@ -144,5 +172,9 @@ func Load() *Config {
 		GithubWebhookSecret:   githubWebhookSecret,
 		RedisURL:              redisURL,
 		FrontendURL:           frontendURL,
+		MinioEndpoint:         minioEndpoint,
+		MinioAccessKey:        minioAccessKey,
+		MinioSecretKey:        minioSecretKey,
+		MinioUseSSL:           minioUseSSL,
 	}
 }
