@@ -44,6 +44,23 @@ func GetWorkflowRunDetail() gin.HandlerFunc {
 			return
 		}
 
+		userIDVal, exists := c.Get("user_id")
+		if !exists {
+			c.JSON(http.StatusUnauthorized, gin.H{"error": "Unauthorized"})
+			return
+		}
+
+		userID, ok := userIDVal.(string)
+		if !ok {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "invalid user ID"})
+			return
+		}
+
+		if run.UserID != userID {
+			c.JSON(http.StatusUnauthorized, gin.H{"error": "Unauthorized"})
+			return
+		}
+
 		jobs, err := repository.GetWorkflowJobsByRunID(c.Request.Context(), runID)
 		if err != nil {
 			c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to retrieve jobs"})

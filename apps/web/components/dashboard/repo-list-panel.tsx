@@ -55,7 +55,7 @@ export const RepoListPanel = ({ linkedRepos = [], onToggleRepo }: RepoListPanelP
     const toastId = toast.loading('Syncing repositories from GitHub...')
     try {
       const res = await fetch(`${baseUrl}/api/v1/github/repositories/sync`, {
-        method: 'GET',
+        method: 'POST',
         credentials: 'include',
       })
 

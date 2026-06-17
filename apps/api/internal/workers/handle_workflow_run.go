@@ -1,7 +1,6 @@
 package workers
 
 import (
-	"api/internal/config"
 	"api/internal/db"
 	"api/internal/helper"
 	"api/internal/logger"
@@ -42,7 +41,7 @@ func HandleWorkflowRunTask(ctx context.Context, t *asynq.Task) error {
 	if existingRun != nil && len(existingRun.WorkflowGraph) > 0 {
 		workflowGraphJSON = existingRun.WorkflowGraph
 	} else if payload.Action == "requested" || payload.Action == "in_progress" || payload.Action == "completed" {
-		cfg := config.Load()
+		cfg := appConfig
 		appJWT, err := helper.GenerateGithubAppJWT(cfg.GithubAppID, cfg.GithubAppKey)
 		if err == nil {
 			token, err := helper.GetInstallationAccessToken(appJWT, payload.Installation.ID)

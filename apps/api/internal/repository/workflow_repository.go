@@ -4,10 +4,12 @@ import (
 	"api/internal/db"
 	"api/internal/models"
 	"context"
+	"errors"
 	"fmt"
 	"time"
 
 	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
 )
 
 func UpsertWorkflowRun(ctx context.Context, run *models.WorkflowRun) error {
@@ -95,7 +97,7 @@ func GetWorkflowRunByGithubID(ctx context.Context, githubRunID int64) (*models.W
 		&run.CreatedAt, &run.UpdatedAt, &run.RepoName, &run.WorkflowGraph,
 	)
 	if err != nil {
-		if err.Error() == "no rows in result set" {
+		if errors.Is(err, pgx.ErrNoRows) {
 			return nil, nil
 		}
 		return nil, fmt.Errorf("failed to get workflow run by github id: %w", err)
@@ -145,7 +147,7 @@ func GetWorkflowRunByID(ctx context.Context, runID string) (*models.WorkflowRun,
 		&run.CreatedAt, &run.UpdatedAt, &run.RepoName, &run.WorkflowGraph,
 	)
 	if err != nil {
-		if err.Error() == "no rows in result set" {
+		if errors.Is(err, pgx.ErrNoRows) {
 			return nil, nil
 		}
 		return nil, fmt.Errorf("failed to get workflow run by id: %w", err)
@@ -194,7 +196,7 @@ func GetWorkflowJobByGithubID(ctx context.Context, githubJobID int64) (*models.W
 		&job.CreatedAt, &job.UpdatedAt, &job.Steps, &job.DependsOn, &job.LogKey,
 	)
 	if err != nil {
-		if err.Error() == "no rows in result set" {
+		if errors.Is(err, pgx.ErrNoRows) {
 			return nil, nil
 		}
 		return nil, fmt.Errorf("failed to get workflow job: %w", err)

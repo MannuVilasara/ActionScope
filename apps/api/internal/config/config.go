@@ -31,6 +31,8 @@ type Config struct {
 	MinioAccessKey        string
 	MinioSecretKey        string
 	MinioUseSSL           bool
+	CookieDomain          string
+	CookieSecure          bool
 }
 
 func Load() *Config {
@@ -154,6 +156,17 @@ func Load() *Config {
 		logger.Fatal("MINIO_USE_SSL is not a valid boolean")
 	}
 
+	cookieDomain := os.Getenv("COOKIE_DOMAIN")
+	if cookieDomain == "" {
+		cookieDomain = "localhost"
+	}
+
+	cookieSecureStr := os.Getenv("COOKIE_SECURE")
+	cookieSecure := false
+	if cookieSecureStr != "" {
+		cookieSecure, _ = strconv.ParseBool(cookieSecureStr)
+	}
+
 	return &Config{
 		DatabaseURL:           dbURL,
 		Port:                  port,
@@ -176,5 +189,7 @@ func Load() *Config {
 		MinioAccessKey:        minioAccessKey,
 		MinioSecretKey:        minioSecretKey,
 		MinioUseSSL:           minioUseSSL,
+		CookieDomain:          cookieDomain,
+		CookieSecure:          cookieSecure,
 	}
 }

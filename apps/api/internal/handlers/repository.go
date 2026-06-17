@@ -98,29 +98,42 @@ func SyncRepositories(cfg *config.Config) gin.HandlerFunc {
 }
 
 func fetchInstallationRepositories(token string) ([]githubRepo, error) {
-	url := "https://api.github.com/installation/repositories"
-	req, err := http.NewRequest("GET", url, nil)
-	if err != nil {
-		return nil, err
+	var allRepos []githubRepo
+	page := 1
+
+	for {
+		url := fmt.Sprintf("https://api.github.com/installation/repositories?per_page=100&page=%d", page)
+		req, err := http.NewRequest("GET", url, nil)
+		if err != nil {
+			return nil, err
+		}
+		req.Header.Set("Authorization", "Bearer "+token)
+		req.Header.Set("Accept", "application/vnd.github+json")
+		req.Header.Set("X-GitHub-Api-Version", "2022-11-28")
+		req.Header.Set("User-Agent", "ActionScope")
+		client := &http.Client{}
+		resp, err := client.Do(req)
+		if err != nil {
+			return nil, err
+		}
+		defer resp.Body.Close()
+		if resp.StatusCode != http.StatusOK {
+			return nil, fmt.Errorf("GitHub replied with status %s", resp.Status)
+		}
+		var repoResp githubRepoListResponses
+		if err := json.NewDecoder(resp.Body).Decode(&repoResp); err != nil {
+			return nil, err
+		}
+		allRepos = append(allRepos, repoResp.Repositories...)
+
+		// If we got fewer than 100, we've reached the last page
+		if len(repoResp.Repositories) < 100 {
+			break
+		}
+		page++
 	}
-	req.Header.Set("Authorization", "Bearer "+token)
-	req.Header.Set("Accept", "application/vnd.github+json")
-	req.Header.Set("X-GitHub-Api-Version", "2022-11-28")
-	req.Header.Set("User-Agent", "ActionScope")
-	client := &http.Client{}
-	resp, err := client.Do(req)
-	if err != nil {
-		return nil, err
-	}
-	defer resp.Body.Close()
-	if resp.StatusCode != http.StatusOK {
-		return nil, fmt.Errorf("GitHub replied with status %s", resp.Status)
-	}
-	var repoResp githubRepoListResponses
-	if err := json.NewDecoder(resp.Body).Decode(&repoResp); err != nil {
-		return nil, err
-	}
-	return repoResp.Repositories, nil
+
+	return allRepos, nil
 }
 
 func ListRepositories() gin.HandlerFunc {

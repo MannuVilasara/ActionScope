@@ -1,7 +1,6 @@
 package workers
 
 import (
-	"api/internal/config"
 	"api/internal/db"
 	"api/internal/helper"
 	"api/internal/repository"
@@ -16,14 +15,13 @@ import (
 
 
 func HandleDownloadJobLogsTask(ctx context.Context, task *asynq.Task) error {
-	var err error
 	var payload DownloadJobLogsPayload
 
 	if err := json.Unmarshal(task.Payload(), &payload); err != nil {
 		return fmt.Errorf("failed to parse poll job steps payload: %v", err)
 	}
 
-	cfg := config.Load()
+	cfg := appConfig
 
 	appJwt, err := helper.GenerateGithubAppJWT(cfg.GithubAppID,cfg.GithubAppKey)
 
@@ -82,5 +80,5 @@ func HandleDownloadJobLogsTask(ctx context.Context, task *asynq.Task) error {
 		}
 	}
 
-	return err
+	return nil
 }

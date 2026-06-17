@@ -48,6 +48,7 @@ func HandleGithubWebhook(_ *config.Config) gin.HandlerFunc {
 			c.JSON(http.StatusInternalServerError, gin.H{
 				"error": "failed to parse the body",
 			})
+			return
 		}
 		_ = json.Unmarshal(rawBody, &payload)
 

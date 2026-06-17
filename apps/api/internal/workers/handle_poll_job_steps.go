@@ -1,7 +1,6 @@
 package workers
 
 import (
-	"api/internal/config"
 	"api/internal/db"
 	"api/internal/helper"
 	"api/internal/logger"
@@ -39,7 +38,7 @@ func HandlePollJobStepsTask(ctx context.Context, t *asynq.Task) error {
 
 	logger.Info("Polling GitHub API for Job %d...", payload.JobID)
 
-	cfg := config.Load()
+	cfg := appConfig
 
 	appJWT, err := helper.GenerateGithubAppJWT(cfg.GithubAppID, cfg.GithubAppKey)
 	if err != nil {

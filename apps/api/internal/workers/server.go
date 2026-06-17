@@ -1,12 +1,17 @@
 package workers
 
 import (
+	"api/internal/config"
 	"api/internal/logger"
 
 	"github.com/hibiken/asynq"
 )
 
-func StartWorkerService(redisURL string) {
+// appConfig holds the config loaded once at startup and shared by all worker handlers.
+var appConfig *config.Config
+
+func StartWorkerService(redisURL string, cfg *config.Config) {
+	appConfig = cfg
 
 	opt, err := asynq.ParseRedisURI(redisURL)
 	if err != nil {

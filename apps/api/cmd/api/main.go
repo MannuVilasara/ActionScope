@@ -49,7 +49,7 @@ func main() {
 		})
 		auth.GET("/github/login", handlers.GithubLogin(cfg))
 		auth.GET("/github/callback", handlers.GithubCallback(cfg))
-		auth.GET("/logout", middleware.Authenticate(cfg), handlers.LogOut())
+		auth.GET("/logout", middleware.Authenticate(cfg), handlers.LogOut(cfg))
 	}
 
 	protected := v1.Group("/")
@@ -80,7 +80,7 @@ func main() {
 
 	github := v1.Group("/github")
 	{
-		github.GET("/repositories/sync",
+		github.POST("/repositories/sync",
 			middleware.Authenticate(cfg),
 			middleware.RateLimiter(cfg.RateLimitSyncRPM,
 				cfg.RateLimitSyncBurst),
@@ -89,7 +89,7 @@ func main() {
 		github.POST("/webhook", middleware.CheckIfSyncRepoRequestValid(cfg), handlers.HandleGithubWebhook(cfg))
 	}
 
-	go workers.StartWorkerService(cfg.RedisURL)
+	go workers.StartWorkerService(cfg.RedisURL, cfg)
 
 	if err := router.Run(":" + cfg.Port); err != nil {
 		logger.Fatal("Failed to start server: %v", err)

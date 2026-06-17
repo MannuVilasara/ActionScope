@@ -2,8 +2,10 @@ package handlers
 
 import (
 	"api/internal/db"
+	"api/internal/repository"
 	"context"
 	"io"
+	"net/http"
 	"time"
 
 	"github.com/gin-gonic/gin"
@@ -12,6 +14,26 @@ import (
 func StreamRunTelemetry() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		runID := c.Param("id")
+
+		run, err := repository.GetWorkflowRunByID(c.Request.Context(), runID)
+		if err != nil {
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to retrieve run"})
+			return
+		}
+		if run == nil {
+			c.JSON(http.StatusNotFound, gin.H{"error": "workflow run not found"})
+			return
+		}
+		userIDVal, exists := c.Get("user_id")
+		if !exists {
+			c.JSON(http.StatusUnauthorized, gin.H{"error": "Unauthorized"})
+			return
+		}
+		userID, ok := userIDVal.(string)
+		if !ok || run.UserID != userID {
+			c.JSON(http.StatusUnauthorized, gin.H{"error": "Unauthorized"})
+			return
+		}
 
 		c.Header("Content-Type", "text/event-stream")
 		c.Header("Cache-Control", "no-cache")
