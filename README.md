@@ -1,6 +1,4 @@
 # ActionScope
-Github Actions CI/CD observability platform
-# ActionScope
 
 CI/CD observability for GitHub Actions — collect workflow execution data, process it, and present dashboards, workflow graphs, logs and analytics so teams can monitor and troubleshoot their pipelines.
 
